@@ -39,6 +39,7 @@ include(
 
     ":integrations:ai",
     ":integrations:github",
+    ":integrations:gitlab",
     ":integrations:maven",
     ":integrations:mcp",
 )
