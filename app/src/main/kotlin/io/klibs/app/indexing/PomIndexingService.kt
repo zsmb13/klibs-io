@@ -1,8 +1,10 @@
 package io.klibs.app.indexing
 
 import io.klibs.app.util.ANDROIDX_OWNER_AND_GITHUB_REPOSITORY
+import io.klibs.app.util.ScmRepoLink
 import io.klibs.app.util.isAndroidxProject
-import io.klibs.app.util.parseGitHubLink
+import io.klibs.app.util.parseScmLink
+import io.klibs.core.owner.ScmProvider
 import io.klibs.core.pckg.dto.MavenCoordinatesDTO
 import io.klibs.core.pckg.model.PackageDeveloper
 import io.klibs.core.pckg.model.PackageLicense
@@ -29,14 +31,18 @@ class PomIndexingService(
 ) {
 
     /**
-     * @return owner name to repo name, or null if the POM has no resolvable GitHub link.
+     * @return the SCM repository link (provider + owner + repo), or null if the POM has no
+     * resolvable SCM link.
      */
-    fun extractGitHubRepoInfo(pom: MavenPom): Pair<String, String>? {
-        val parsedGitHubLink = pom.scm?.url?.let(::parseGitHubLink) ?: pom.url?.let(::parseGitHubLink)
-        if (parsedGitHubLink != null) return parsedGitHubLink
+    fun extractScmRepoInfo(pom: MavenPom): ScmRepoLink? {
+        val parsedLink = pom.scm?.url?.let(::parseScmLink) ?: pom.url?.let(::parseScmLink)
+        if (parsedLink != null) return parsedLink
 
         val isAndroidx = pom.scm?.url?.isAndroidxProject() == true || pom.url?.isAndroidxProject() == true
-        return if (isAndroidx) ANDROIDX_OWNER_AND_GITHUB_REPOSITORY else null
+        if (!isAndroidx) return null
+
+        val (owner, repo) = ANDROIDX_OWNER_AND_GITHUB_REPOSITORY
+        return ScmRepoLink(ScmProvider.GITHUB, owner, repo)
     }
 
     fun extractDevelopers(pom: MavenPom): List<PackageDeveloper> {

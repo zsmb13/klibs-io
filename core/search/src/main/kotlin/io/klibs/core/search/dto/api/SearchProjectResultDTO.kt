@@ -1,5 +1,6 @@
 package io.klibs.core.search.dto.api
 
+import io.klibs.core.owner.ScmProvider
 import io.klibs.core.search.dto.repository.SearchProjectResult
 import io.swagger.v3.oas.annotations.media.Schema
 
@@ -106,7 +107,8 @@ fun SearchProjectResult.toDTO(): SearchProjectResultDTO {
         id = this.id,
         name = this.name,
         description = this.description,
-        scmLink = "https://github.com/${this.ownerLogin}/${this.repoName}",
+        // TODO(M4): use the row's real provider once project_index carries a provider column.
+        scmLink = ScmProvider.GITHUB.repositoryUrl(this.ownerLogin, this.repoName),
         scmStars = this.vcsStars,
         ownerType = this.ownerType.serializableName,
         ownerLogin = this.ownerLogin,

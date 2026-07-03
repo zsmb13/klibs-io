@@ -179,6 +179,7 @@ private fun ProjectEntity.toDetails(
 ): ProjectDetails {
     return ProjectDetails(
         id = this.idNotNull,
+        provider = scmRepositoryEntity.provider,
         ownerType = scmRepositoryEntity.ownerType,
         ownerLogin = scmRepositoryEntity.ownerLogin,
         repoName = scmRepositoryEntity.name,

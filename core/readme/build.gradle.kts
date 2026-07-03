@@ -5,6 +5,7 @@ plugins {
 }
 
 dependencies {
+    implementation(projects.core.scmOwner)
     implementation(projects.core.storage)
     implementation(projects.integrations.github)
     implementation(libs.okhttp)

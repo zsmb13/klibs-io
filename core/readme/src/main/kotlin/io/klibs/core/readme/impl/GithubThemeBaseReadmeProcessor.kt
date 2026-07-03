@@ -1,5 +1,6 @@
 package io.klibs.core.readme.impl
 
+import io.klibs.core.owner.ScmProvider
 import io.klibs.core.readme.ReadmeProcessor
 
 /**
@@ -23,7 +24,8 @@ abstract class GithubThemeBaseReadmeProcessor : ReadmeProcessor {
         readmeContent: String,
         readmeOwner: String,
         readmeRepositoryName: String,
-        repositoryDefaultBranch: String
+        repositoryDefaultBranch: String,
+        provider: ScmProvider
     ): String {
         return readmeContent
             .replace(aImgDarkPattern, "") // remove the whole marker

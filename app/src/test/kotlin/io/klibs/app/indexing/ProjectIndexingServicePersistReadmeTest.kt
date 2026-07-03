@@ -186,7 +186,7 @@ class ProjectIndexingServicePersistReadmeTest {
             inserted.description
         )
 
-        verify(readmeMinimizer, never()).process(any(), any(), any(), any())
+        verify(readmeMinimizer, never()).process(any(), any(), any(), any(), any())
         verify(readmeService, never()).writeReadmeFiles(any(), any(), any(), any(), any(), any())
         verify(scmRepositoryRepository, never()).update(any())
         verify(gitHubIntegration, never()).getReadmeWithModifiedSinceCheck(any(), any())

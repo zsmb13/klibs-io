@@ -1,8 +1,9 @@
 package io.klibs.app.indexing
 
 import io.klibs.app.indexing.discoverer.PackageDiscoverer
-import io.klibs.app.util.normalizeGitHubLink
+import io.klibs.app.util.normalizeScmLink
 import io.klibs.app.util.toIndexRequest
+import io.klibs.core.owner.ScmProvider
 import io.klibs.core.pckg.dto.PackageDTO
 import io.klibs.core.pckg.entity.IndexingRequestEntity
 import io.klibs.core.pckg.enums.IndexingRequestStatus
@@ -204,9 +205,11 @@ class PackageIndexingService(
     }
 
     private fun indexGitHubInfoIfPresent(pom: MavenPom): ScmRepositoryEntity? {
-        // TODO an older version might not have the GitHub link set, but a newer one might have it. add a check
-        val (ownerLogin, name) = pomIndexingService.extractGitHubRepoInfo(pom) ?: return null
-        return gitHubIndexingService.indexRepository(ownerLogin, name)
+        // TODO an older version might not have the SCM link set, but a newer one might have it. add a check
+        val scmLink = pomIndexingService.extractScmRepoInfo(pom) ?: return null
+        // TODO(M4): dispatch to the right ScmIntegration by provider. Only GitHub has a client today.
+        if (scmLink.provider != ScmProvider.GITHUB) return null
+        return gitHubIndexingService.indexRepository(scmLink.owner, scmLink.repo)
     }
 
     private fun constructPackage(
@@ -227,8 +230,8 @@ class PackageIndexingService(
                 "releasedAt is null for $mavenArtifact"
             },
             description = description,
-            url = pom.url?.let { normalizeGitHubLink(it) },
-            scmUrl = pom.scm?.url?.let { normalizeGitHubLink(it) },
+            url = pom.url?.let { normalizeScmLink(it) },
+            scmUrl = pom.scm?.url?.let { normalizeScmLink(it) },
             buildTool = toolingMetadata.buildSystem,
             buildToolVersion = toolingMetadata.buildSystemVersion,
             kotlinVersion = toolingMetadata.kotlinVersion,

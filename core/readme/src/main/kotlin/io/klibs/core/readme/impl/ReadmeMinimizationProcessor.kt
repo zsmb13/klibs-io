@@ -1,5 +1,6 @@
 package io.klibs.core.readme.impl
 
+import io.klibs.core.owner.ScmProvider
 import io.klibs.core.readme.ReadmeProcessor
 import io.klibs.core.readme.ReadmeType
 import org.intellij.markdown.MarkdownElementTypes.CODE_BLOCK
@@ -21,7 +22,8 @@ class ReadmeMinimizationProcessor : ReadmeProcessor {
         readmeContent: String,
         readmeOwner: String,
         readmeRepositoryName: String,
-        repositoryDefaultBranch: String
+        repositoryDefaultBranch: String,
+        provider: ScmProvider
     ): String {
         val parsedTree =
             MarkdownParser(GFMFlavourDescriptor())

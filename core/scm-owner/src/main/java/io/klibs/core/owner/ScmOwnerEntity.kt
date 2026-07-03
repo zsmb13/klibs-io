@@ -25,6 +25,11 @@ data class ScmOwnerEntity(
     val idNotNull: Int get() = requireNotNull(id)
 
     fun getAvatarUrl(): String {
-        return "https://avatars.githubusercontent.com/u/${this.nativeId}?v=4"
+        return when (provider) {
+            ScmProvider.GITHUB -> "https://avatars.githubusercontent.com/u/${this.nativeId}?v=4"
+            // TODO(M3/M4): GitLab avatars are not derivable from the numeric id; store the
+            //  API-provided avatar_url on the owner and return it here.
+            ScmProvider.GITLAB -> "https://gitlab.com/uploads/-/system/user/avatar/${this.nativeId}/avatar.png"
+        }
     }
 }

@@ -1,5 +1,6 @@
 package io.klibs.core.search.controller
 
+import io.klibs.core.owner.ScmProvider
 import io.klibs.core.pckg.model.PackagePlatform
 import io.klibs.core.search.dto.api.SearchPackageResultDTO
 import io.klibs.core.search.dto.api.SearchPackageResultDTOTargetList
@@ -266,7 +267,8 @@ internal fun SearchPackageResult.toDTO(): SearchPackageResultDTO {
         groupId = this.groupId,
         artifactId = this.artifactId,
         description = this.description,
-        scmLink = "https://github.com/${this.ownerLogin}/${this.artifactId}",
+        // TODO(M4): use the row's real provider once package_index carries a provider column.
+        scmLink = ScmProvider.GITHUB.repositoryUrl(this.ownerLogin, this.artifactId),
         ownerType = this.ownerType.serializableName,
         ownerLogin = this.ownerLogin,
         licenseName = this.licenseName,
@@ -282,7 +284,8 @@ internal fun SearchPackageResult.toDTOTargetList(): SearchPackageResultDTOTarget
         groupId = this.groupId,
         artifactId = this.artifactId,
         description = this.description,
-        scmLink = "https://github.com/${this.ownerLogin}/${this.artifactId}",
+        // TODO(M4): use the row's real provider once package_index carries a provider column.
+        scmLink = ScmProvider.GITHUB.repositoryUrl(this.ownerLogin, this.artifactId),
         ownerType = this.ownerType.serializableName,
         ownerLogin = this.ownerLogin,
         licenseName = this.licenseName,
