@@ -351,7 +351,7 @@ class PackageIndexingServiceTest : BaseUnitWithDbLayerTest() {
             .thenReturn(ReadmeFetchResult.Content("# Test README"))
 
         // Mock ReadmeContentBuilder to throw an exception
-        whenever(readmeContentBuilder.buildFromMarkdown(any(), any(), any(), any(), any()))
+        whenever(readmeContentBuilder.buildFromMarkdown(any(), any(), any(), any(), any(), any()))
             .thenThrow(RuntimeException("Mocked buildFromMarkdown exception"))
 
         val result = uut.processPackageQueue()

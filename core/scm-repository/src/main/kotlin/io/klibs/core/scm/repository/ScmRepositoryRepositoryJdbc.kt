@@ -228,6 +228,43 @@ class ScmRepositoryRepositoryJdbc(
             .getOrNull()
     }
 
+    override fun findByNativeId(provider: ScmProvider, nativeId: Long): ScmRepositoryEntity? {
+        val sql = """
+            SELECT repo.id,
+                   repo.provider,
+                   repo.id_native,
+                   repo.name,
+                   repo.description,
+                   repo.default_branch,
+                   repo.created_ts,
+                   repo.owner_id,
+                   owner.type     owner_type,
+                   owner.login AS owner_login,
+                   repo.homepage,
+                   repo.has_gh_pages,
+                   repo.has_issues,
+                   repo.has_wiki,
+                   repo.has_readme,
+                   repo.license_key,
+                   repo.license_name,
+                   repo.stars,
+                   repo.open_issues,
+                   repo.last_activity_ts,
+                   repo.updated_at
+            FROM scm_repo repo
+                     JOIN scm_owner owner ON repo.owner_id = owner.id
+            WHERE repo.provider = :provider
+              AND repo.id_native = :nativeId
+        """.trimIndent()
+
+        return jdbcClient.sql(sql)
+            .param("provider", provider.serializableName)
+            .param("nativeId", nativeId)
+            .query(SCM_REPO_ENTITY_ROW_MAPPER)
+            .optional()
+            .getOrNull()
+    }
+
     override fun findByName(ownerLogin: String, name: String): ScmRepositoryEntity? {
         val sql = """
             SELECT repo.id,
@@ -258,6 +295,45 @@ class ScmRepositoryRepositoryJdbc(
         """.trimIndent()
 
         return jdbcClient.sql(sql)
+            .param("ownerLogin", ownerLogin)
+            .param("name", name)
+            .query(SCM_REPO_ENTITY_ROW_MAPPER)
+            .optional()
+            .getOrNull()
+    }
+
+    override fun findByName(provider: ScmProvider, ownerLogin: String, name: String): ScmRepositoryEntity? {
+        val sql = """
+            SELECT repo.id,
+                   repo.provider,
+                   repo.id_native,
+                   repo.name,
+                   repo.description,
+                   repo.default_branch,
+                   repo.created_ts,
+                   repo.owner_id,
+                   owner.type     owner_type,
+                   owner.login AS owner_login,
+                   repo.homepage,
+                   repo.has_gh_pages,
+                   repo.has_issues,
+                   repo.has_wiki,
+                   repo.has_readme,
+                   repo.license_key,
+                   repo.license_name,
+                   repo.stars,
+                   repo.open_issues,
+                   repo.last_activity_ts,
+                   repo.updated_at
+            FROM scm_repo repo
+                     JOIN scm_owner owner ON repo.owner_id = owner.id
+            WHERE repo.provider = :provider
+              AND lower(owner.login) = lower(:ownerLogin)
+              AND lower(repo.name) = lower(:name)
+        """.trimIndent()
+
+        return jdbcClient.sql(sql)
+            .param("provider", provider.serializableName)
             .param("ownerLogin", ownerLogin)
             .param("name", name)
             .query(SCM_REPO_ENTITY_ROW_MAPPER)

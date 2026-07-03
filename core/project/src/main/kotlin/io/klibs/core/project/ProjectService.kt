@@ -1,5 +1,6 @@
 package io.klibs.core.project
 
+import io.klibs.core.owner.ScmProvider
 import io.klibs.core.pckg.service.PackageService
 import io.klibs.core.pckg.model.PackageOverview
 import io.klibs.core.pckg.model.PackagePlatform
@@ -116,9 +117,13 @@ class ProjectService(
         projectName: String,
         ownerLogin: String,
         tags: List<String>,
-        tagsType: TagOrigin
+        tagsType: TagOrigin,
+        provider: ScmProvider? = null,
     ): List<String> {
-        val projectEntity = projectRepository.findByNameAndOwnerLogin(projectName, ownerLogin)
+        val projectEntity = (
+            if (provider != null) projectRepository.findByNameAndOwnerLogin(provider, projectName, ownerLogin)
+            else projectRepository.findByNameAndOwnerLogin(projectName, ownerLogin)
+            )
             ?: throw IllegalArgumentException("Project $ownerLogin/$projectName not found")
         val projectId = projectEntity.idNotNull
 

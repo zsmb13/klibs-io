@@ -22,7 +22,7 @@ class GitLabIntegrationConfiguration {
             .cache(createRequestCache(properties))
             .addInterceptor(GitLabRequestMeteringInterceptor(meterRegistry))
             .apply {
-                properties.personalAccessToken?.let { token ->
+                properties.personalAccessToken?.takeIf { it.isNotBlank() }?.let { token ->
                     // GitLab authenticates via the PRIVATE-TOKEN header.
                     addInterceptor { chain ->
                         chain.proceed(chain.request().newBuilder().header("PRIVATE-TOKEN", token).build())

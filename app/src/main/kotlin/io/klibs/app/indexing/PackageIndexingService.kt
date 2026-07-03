@@ -3,7 +3,6 @@ package io.klibs.app.indexing
 import io.klibs.app.indexing.discoverer.PackageDiscoverer
 import io.klibs.app.util.normalizeScmLink
 import io.klibs.app.util.toIndexRequest
-import io.klibs.core.owner.ScmProvider
 import io.klibs.core.pckg.dto.PackageDTO
 import io.klibs.core.pckg.entity.IndexingRequestEntity
 import io.klibs.core.pckg.enums.IndexingRequestStatus
@@ -158,11 +157,11 @@ class PackageIndexingService(
             logger.trace("Set releasedAt for {}", mavenArtifact)
         }
 
-        logger.trace("Indexing GitHub info of {}", mavenArtifact)
-        val gitHubRepoEntity = indexGitHubInfoIfPresent(pom)
+        logger.trace("Indexing SCM info of {}", mavenArtifact)
+        val scmRepoEntity = indexScmInfoIfPresent(pom)
 
         logger.trace("Upserting a project for {}", mavenArtifact)
-        val project = gitHubRepoEntity?.let {
+        val project = scmRepoEntity?.let {
             projectIndexingService.save(
                 mavenArtifact = mavenArtifact,
                 scmRepositoryEntity = it
@@ -204,12 +203,10 @@ class PackageIndexingService(
         )
     }
 
-    private fun indexGitHubInfoIfPresent(pom: MavenPom): ScmRepositoryEntity? {
+    private fun indexScmInfoIfPresent(pom: MavenPom): ScmRepositoryEntity? {
         // TODO an older version might not have the SCM link set, but a newer one might have it. add a check
         val scmLink = pomIndexingService.extractScmRepoInfo(pom) ?: return null
-        // TODO(M4): dispatch to the right ScmIntegration by provider. Only GitHub has a client today.
-        if (scmLink.provider != ScmProvider.GITHUB) return null
-        return gitHubIndexingService.indexRepository(scmLink.owner, scmLink.repo)
+        return gitHubIndexingService.indexRepository(scmLink.provider, scmLink.owner, scmLink.repo)
     }
 
     private fun constructPackage(

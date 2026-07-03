@@ -73,14 +73,16 @@ class ScmOwnerRepositoryJdbc(
         }
     }
 
-    override fun updateLoginByNativeId(nativeId: Long, newLogin: String): Boolean {
+    override fun updateLoginByNativeId(provider: ScmProvider, nativeId: Long, newLogin: String): Boolean {
         val sql = """
-            UPDATE scm_owner 
-            SET login = :newLogin 
-            WHERE id_native = :nativeId
+            UPDATE scm_owner
+            SET login = :newLogin
+            WHERE provider = :provider
+              AND id_native = :nativeId
         """.trimIndent()
 
         return jdbcClient.sql(sql)
+            .param("provider", provider.serializableName)
             .param("nativeId", nativeId)
             .param("newLogin", newLogin)
             .update() == 1
@@ -134,6 +136,35 @@ class ScmOwnerRepositoryJdbc(
         """.trimIndent()
 
         return jdbcClient.sql(sql)
+            .param("login", login)
+            .query(SCM_OWNER_ENTITY_ROW_MAPPER)
+            .optional()
+            .getOrNull()
+    }
+
+    override fun findByLogin(provider: ScmProvider, login: String): ScmOwnerEntity? {
+        val sql = """
+            SELECT id,
+                   updated_at,
+                   login,
+                   provider,
+                   id_native,
+                   followers,
+                   type,
+                   name,
+                   description,
+                   homepage,
+                   twitter_handle,
+                   email,
+                   location,
+                   company
+            FROM scm_owner
+            WHERE provider = :provider
+              AND lower(login) = lower(:login)
+        """.trimIndent()
+
+        return jdbcClient.sql(sql)
+            .param("provider", provider.serializableName)
             .param("login", login)
             .query(SCM_OWNER_ENTITY_ROW_MAPPER)
             .optional()

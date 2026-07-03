@@ -2,6 +2,7 @@ package io.klibs.app.job
 
 import io.klibs.app.indexing.GitHubIndexingService
 import io.klibs.app.util.BackoffProvider
+import io.klibs.core.owner.ScmProvider
 import io.klibs.core.scm.repository.ScmRepositoryEntity
 import io.klibs.core.scm.repository.ScmRepositoryRepository
 import io.klibs.core.scm.repository.ScmRepositorySchedulingRepository
@@ -61,9 +62,12 @@ class GitHubRepositoryUpdatingService(
                 return@forEach
             }
 
-            val now = Instant.now()
-            runOssIssueOrPrSyncIfDue(repoToUpdate, now)
-            runOssScoreIfDue(repoToUpdate, now)
+            // OSS-health scoring is GitHub-only for now (health methods aren't on the neutral seam).
+            if (repoToUpdate.provider == ScmProvider.GITHUB) {
+                val now = Instant.now()
+                runOssIssueOrPrSyncIfDue(repoToUpdate, now)
+                runOssScoreIfDue(repoToUpdate, now)
+            }
         }
     }
 
