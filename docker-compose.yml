@@ -13,7 +13,7 @@ services:
       - klibs-net
 
   localstack:
-    image: localstack/localstack:latest
+    image: localstack/localstack:3.8.1 # pinned to the free community edition; :latest now requires a Pro license
     container_name: klibs-localstack
     ports:
       - "4566:4566"
