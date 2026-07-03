@@ -83,6 +83,7 @@ class SecurityConfiguration(
                     authorize(HttpMethod.POST, "/tags/allowed/**", hasRole("ADMIN"))
                     authorize(HttpMethod.DELETE, "/tags/allowed/**", hasRole("ADMIN"))
                 } else {
+                    authorize("/debug/**", permitAll)
                     authorize("/blacklist/**", permitAll)
                     authorize("/actuator/**", permitAll)
                     authorize("/api-docs/**", permitAll)

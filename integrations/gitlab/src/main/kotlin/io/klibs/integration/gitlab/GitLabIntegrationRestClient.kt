@@ -139,7 +139,8 @@ internal class GitLabIntegrationRestClient(
             .post(payload.toRequestBody(JSON_MEDIA_TYPE))
             .build()
         execute(request).use { response ->
-            if (response.code != 200) {
+            // GitLab's POST /markdown returns 201 Created on success.
+            if (!response.isSuccessful) {
                 logger.warn("GitLab /markdown returned {}", response.code)
                 return null
             }
