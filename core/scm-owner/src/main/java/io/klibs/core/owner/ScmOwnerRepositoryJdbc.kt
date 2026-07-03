@@ -12,6 +12,7 @@ class ScmOwnerRepositoryJdbc(
     override fun upsert(entity: ScmOwnerEntity): ScmOwnerEntity {
         val sql = """
             INSERT INTO scm_owner (login,
+                                   provider,
                                    id_native,
                                    type,
                                    name,
@@ -24,6 +25,7 @@ class ScmOwnerRepositoryJdbc(
                                    followers,
                                    updated_at)
             VALUES (:login,
+                    :provider,
                     :idGh,
                     :type,
                     :name,
@@ -35,7 +37,7 @@ class ScmOwnerRepositoryJdbc(
                     :company,
                     :followers,
                     current_timestamp)
-            ON CONFLICT (id_native) DO UPDATE
+            ON CONFLICT (provider, id_native) DO UPDATE
                 SET login          = :login,
                     type           = :type,
                     name           = :name,
@@ -52,6 +54,7 @@ class ScmOwnerRepositoryJdbc(
 
         val id = jdbcClient.sql(sql)
             .param("idGh", entity.nativeId)
+            .param("provider", entity.provider.serializableName)
             .param("login", entity.login)
             .param("type", entity.type.serializableName)
             .param("name", entity.name)
@@ -88,6 +91,7 @@ class ScmOwnerRepositoryJdbc(
             SELECT id,
                    updated_at,
                    login,
+                   provider,
                    id_native,
                    followers,
                    type,
@@ -114,6 +118,7 @@ class ScmOwnerRepositoryJdbc(
             SELECT id,
                    updated_at,
                    login,
+                   provider,
                    id_native,
                    followers,
                    type,
@@ -140,6 +145,7 @@ class ScmOwnerRepositoryJdbc(
             SELECT id,
                    updated_at,
                    login,
+                   provider,
                    id_native,
                    followers,
                    type,
@@ -169,6 +175,7 @@ class ScmOwnerRepositoryJdbc(
             ScmOwnerEntity(
                 id = rs.getInt("id"),
                 login = rs.getString("login"),
+                provider = ScmProvider.findBySerializableName(rs.getString("provider")),
                 nativeId = rs.getLong("id_native"),
                 type = ScmOwnerType.findBySerializableName(rs.getString("type")),
                 name = rs.getString("name"),

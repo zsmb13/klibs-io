@@ -1,6 +1,7 @@
 package io.klibs.core.scm.repository
 
 import io.klibs.core.owner.ScmOwnerType
+import io.klibs.core.owner.ScmProvider
 import org.springframework.jdbc.core.RowMapper
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
@@ -15,7 +16,8 @@ class ScmRepositoryRepositoryJdbc(
 
     override fun upsert(entity: ScmRepositoryEntity): ScmRepositoryEntity {
         val sql = """
-            INSERT INTO scm_repo (id_native,
+            INSERT INTO scm_repo (provider,
+                                  id_native,
                                   name,
                                   description,
                                   default_branch,
@@ -32,7 +34,8 @@ class ScmRepositoryRepositoryJdbc(
                                   open_issues,
                                   last_activity_ts,
                                   updated_at)
-            VALUES (:idGh,
+            VALUES (:provider,
+                    :idGh,
                     :name,
                     :description,
                     :defaultBranch,
@@ -49,7 +52,7 @@ class ScmRepositoryRepositoryJdbc(
                     :openIssues,
                     :lastActivityTs,
                     current_timestamp)
-            ON CONFLICT (id_native) DO UPDATE SET name             = :name,
+            ON CONFLICT (provider, id_native) DO UPDATE SET name             = :name,
                                                   description      = :description,
                                                   default_branch   = :defaultBranch,
                                                   owner_id         = :ownerId,
@@ -68,6 +71,7 @@ class ScmRepositoryRepositoryJdbc(
         """.trimIndent()
 
         val id = jdbcClient.sql(sql)
+            .param("provider", entity.provider.serializableName)
             .param("idGh", entity.nativeId)
             .param("name", entity.name)
             .param("description", entity.description)
@@ -94,8 +98,9 @@ class ScmRepositoryRepositoryJdbc(
 
     override fun update(entity: ScmRepositoryEntity): ScmRepositoryEntity {
         val sql = """
-            UPDATE scm_repo  
-            SET 
+            UPDATE scm_repo
+            SET
+                provider         = :provider,
                 id_native        = :idGh,
                 description      = :description,
                 default_branch   = :defaultBranch,
@@ -115,6 +120,7 @@ class ScmRepositoryRepositoryJdbc(
         """.trimIndent()
 
         val id = jdbcClient.sql(sql)
+            .param("provider", entity.provider.serializableName)
             .param("idGh", entity.nativeId)
             .param("name", entity.name)
             .param("description", entity.description)
@@ -155,6 +161,7 @@ class ScmRepositoryRepositoryJdbc(
     override fun findById(id: Int): ScmRepositoryEntity? {
         val sql = """
             SELECT repo.id,
+                   repo.provider,
                    repo.id_native,
                    repo.name,
                    repo.description,
@@ -189,6 +196,7 @@ class ScmRepositoryRepositoryJdbc(
     override fun findByNativeId(nativeId: Long): ScmRepositoryEntity? {
         val sql = """
             SELECT repo.id,
+                   repo.provider,
                    repo.id_native,
                    repo.name,
                    repo.description,
@@ -223,6 +231,7 @@ class ScmRepositoryRepositoryJdbc(
     override fun findByName(ownerLogin: String, name: String): ScmRepositoryEntity? {
         val sql = """
             SELECT repo.id,
+                   repo.provider,
                    repo.id_native,
                    repo.name,
                    repo.description,
@@ -276,6 +285,7 @@ class ScmRepositoryRepositoryJdbc(
     override fun findMultipleForUpdate(limit: Int): List<ScmRepositoryEntity> {
         val sql = """
             SELECT repo.id,
+                   repo.provider,
                    repo.id_native,
                    repo.name,
                    repo.description,
@@ -315,6 +325,7 @@ class ScmRepositoryRepositoryJdbc(
         private val SCM_REPO_ENTITY_ROW_MAPPER = RowMapper<ScmRepositoryEntity> { rs, _ ->
             ScmRepositoryEntity(
                 id = rs.getInt("id"),
+                provider = ScmProvider.findBySerializableName(rs.getString("provider")),
                 nativeId = rs.getLong("id_native"),
                 name = rs.getString("name"),
                 description = rs.getString("description"),

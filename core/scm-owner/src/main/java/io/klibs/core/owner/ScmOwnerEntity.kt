@@ -4,6 +4,7 @@ import java.time.Instant
 
 data class ScmOwnerEntity(
     val id: Int? = null,
+    val provider: ScmProvider = ScmProvider.GITHUB,
     val nativeId: Long,
     val type: ScmOwnerType,
 
