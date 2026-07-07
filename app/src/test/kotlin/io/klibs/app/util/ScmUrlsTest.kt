@@ -20,6 +20,34 @@ class ScmUrlsTest {
     }
 
     @Test
+    fun `parses gitlab nested group into full namespace owner and project`() {
+        assertEquals(
+            ScmRepoLink(ScmProvider.GITLAB, "opensavvy/groundwork", "spine"),
+            parseScmLink("https://gitlab.com/opensavvy/groundwork/spine")
+        )
+        assertEquals(
+            ScmRepoLink(ScmProvider.GITLAB, "a/b/c", "d"),
+            parseScmLink("https://gitlab.com/a/b/c/d")
+        )
+    }
+
+    @Test
+    fun `strips gitlab sub-resource path for nested groups`() {
+        assertEquals(
+            ScmRepoLink(ScmProvider.GITLAB, "opensavvy/groundwork", "spine"),
+            parseScmLink("https://gitlab.com/opensavvy/groundwork/spine/-/tree/main")
+        )
+    }
+
+    @Test
+    fun `github stays single level even with a deeper path`() {
+        assertEquals(
+            ScmRepoLink(ScmProvider.GITHUB, "owner", "repo"),
+            parseScmLink("https://github.com/owner/repo/tree/main/subdir")
+        )
+    }
+
+    @Test
     fun `strips git suffix and trailing slash`() {
         assertEquals(
             ScmRepoLink(ScmProvider.GITHUB, "owner", "repo"),

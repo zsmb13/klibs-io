@@ -11,11 +11,25 @@ import org.springframework.security.core.userdetails.User
 import org.springframework.security.core.userdetails.UserDetailsService
 import org.springframework.security.provisioning.InMemoryUserDetailsManager
 import org.springframework.security.web.SecurityFilterChain
+import org.springframework.security.web.firewall.HttpFirewall
+import org.springframework.security.web.firewall.StrictHttpFirewall
 
 @Configuration
 class SecurityConfiguration(
     private val environment: Environment
 ) {
+
+    /**
+     * Permit URL-encoded slashes (%2F) so multi-segment SCM owners (GitLab nested groups) can be
+     * carried in a single path segment; the default StrictHttpFirewall rejects them with 400.
+     * With Tomcat passing %2F through undecoded, the encoded percent also survives into the path,
+     * so it must be permitted too.
+     */
+    @Bean
+    fun allowEncodedSlashHttpFirewall(): HttpFirewall = StrictHttpFirewall().apply {
+        setAllowUrlEncodedSlash(true)
+        setAllowUrlEncodedPercent(true)
+    }
 
     @Bean
     fun filterChain(http: HttpSecurity): SecurityFilterChain {

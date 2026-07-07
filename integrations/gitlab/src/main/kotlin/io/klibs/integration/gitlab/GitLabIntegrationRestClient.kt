@@ -202,7 +202,9 @@ internal class GitLabIntegrationRestClient(
             createdAt = created,
             description = description?.takeIf { it.isNotBlank() },
             defaultBranch = requireNotNull(defaultBranch) { "default_branch is null for project $id" },
-            owner = requireNotNull(namespace?.path) { "namespace.path is null for project $id" },
+            // full_path is the complete namespace (e.g. "group/subgroup" for nested groups);
+            // fall back to path for older payloads.
+            owner = requireNotNull(namespace?.fullPath ?: namespace?.path) { "namespace path is null for project $id" },
             hasIssues = issuesAccessLevel?.let { it != "disabled" } ?: true,
             hasWiki = wikiAccessLevel?.let { it != "disabled" } ?: true,
             stars = starCount,
@@ -238,7 +240,7 @@ internal class GitLabIntegrationRestClient(
 
     private fun GroupJson.toModel(): GitLabUser = GitLabUser(
         id = id,
-        login = path,
+        login = fullPath ?: path,
         type = "group",
         name = name?.takeIf { it.isNotBlank() } ?: path,
         company = null,
@@ -267,7 +269,12 @@ internal class GitLabIntegrationRestClient(
         val license: LicenseJson? = null,
     )
 
-    private data class NamespaceJson(val id: Long? = null, val path: String? = null, val kind: String? = null)
+    private data class NamespaceJson(
+        val id: Long? = null,
+        val path: String? = null,
+        val fullPath: String? = null,
+        val kind: String? = null,
+    )
 
     private data class LicenseJson(val key: String? = null, val name: String? = null)
 
@@ -287,6 +294,7 @@ internal class GitLabIntegrationRestClient(
     private data class GroupJson(
         val id: Long,
         val path: String,
+        val fullPath: String? = null,
         val name: String? = null,
         val description: String? = null,
     )
