@@ -78,6 +78,8 @@ class GitHubScmIntegration(
         bio = bio,
         twitterUsername = twitterUsername,
         followers = followers,
+        // GitHub avatars are always derivable from the numeric id (see ScmOwnerEntity.resolveAvatarUrl).
+        avatarUrl = null,
     )
 
     private fun ReadmeFetchResult.toScm(): ScmReadmeFetchResult = when (this) {

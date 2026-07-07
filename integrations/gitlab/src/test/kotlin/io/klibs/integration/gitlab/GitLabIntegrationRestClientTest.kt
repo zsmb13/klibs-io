@@ -103,7 +103,7 @@ class GitLabIntegrationRestClientTest {
                     req,
                     """{"id":7,"username":"alice","name":"Alice","bio":"hi","location":"NYC",
                        "public_email":"a@x.com","organization":"Acme","website_url":"https://a.dev",
-                       "twitter":"alicetw","followers":5}""".trimIndent()
+                       "twitter":"alicetw","followers":5,"avatar_url":"https://gitlab.com/uploads/alice.png"}""".trimIndent()
                 )
                 else -> resp(req, 404, "{}")
             }
@@ -118,6 +118,7 @@ class GitLabIntegrationRestClientTest {
         assertEquals("a@x.com", user.email)
         assertEquals("alicetw", user.twitterUsername)
         assertEquals(5, user.followers)
+        assertEquals("https://gitlab.com/uploads/alice.png", user.avatarUrl)
     }
 
     @Test
@@ -126,7 +127,7 @@ class GitLabIntegrationRestClientTest {
             when {
                 req.url.encodedPath == "/api/v4/users" -> ok(req, "[]")
                 req.url.encodedPath == "/api/v4/groups/grp" ->
-                    ok(req, """{"id":50,"path":"grp","name":"The Group","description":"grp desc"}""")
+                    ok(req, """{"id":50,"path":"grp","name":"The Group","description":"grp desc","avatar_url":"https://gitlab.com/uploads/grp.png"}""")
                 else -> resp(req, 404, "{}")
             }
         }
@@ -137,6 +138,7 @@ class GitLabIntegrationRestClientTest {
         assertEquals("The Group", owner.name)
         assertEquals("grp desc", owner.bio)
         assertEquals(0, owner.followers)
+        assertEquals("https://gitlab.com/uploads/grp.png", owner.avatarUrl)
     }
 
     @Test

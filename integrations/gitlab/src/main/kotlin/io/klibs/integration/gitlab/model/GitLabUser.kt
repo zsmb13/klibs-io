@@ -20,4 +20,5 @@ data class GitLabUser(
     val bio: String?,
     val twitterUsername: String?,
     val followers: Int,
+    val avatarUrl: String?,
 )

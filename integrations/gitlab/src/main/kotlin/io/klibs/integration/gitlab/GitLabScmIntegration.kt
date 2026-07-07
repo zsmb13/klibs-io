@@ -78,6 +78,7 @@ class GitLabScmIntegration(
         bio = bio,
         twitterUsername = twitterUsername,
         followers = followers,
+        avatarUrl = avatarUrl,
     )
 
     private fun ReadmeFetchResult.toScm(): ScmReadmeFetchResult = when (this) {

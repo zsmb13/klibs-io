@@ -285,6 +285,7 @@ class GitHubIndexingService(
                 homepage = buildOwnerHomepageLink(ghUser.blog),
                 twitterHandle = ghUser.twitterUsername,
                 email = ghUser.email,
+                avatarUrl = ghUser.avatarUrl,
                 updatedAtTs = Instant.now()
             )
         )
@@ -369,6 +370,7 @@ class GitHubIndexingService(
                 homepage = buildOwnerHomepageLink(ghUser.blog),
                 twitterHandle = ghUser.twitterUsername,
                 email = ghUser.email,
+                avatarUrl = ghUser.avatarUrl,
                 updatedAtTs = Instant.now()
             )
         )

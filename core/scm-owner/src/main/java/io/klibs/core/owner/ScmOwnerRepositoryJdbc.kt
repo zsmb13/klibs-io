@@ -23,6 +23,7 @@ class ScmOwnerRepositoryJdbc(
                                    location,
                                    company,
                                    followers,
+                                   avatar_url,
                                    updated_at)
             VALUES (:login,
                     :provider,
@@ -36,6 +37,7 @@ class ScmOwnerRepositoryJdbc(
                     :location,
                     :company,
                     :followers,
+                    :avatarUrl,
                     current_timestamp)
             ON CONFLICT (provider, id_native) DO UPDATE
                 SET login          = :login,
@@ -48,6 +50,7 @@ class ScmOwnerRepositoryJdbc(
                     location       = :location,
                     company        = :company,
                     followers      = :followers,
+                    avatar_url     = :avatarUrl,
                     updated_at     = current_timestamp
             RETURNING id;
         """.trimIndent()
@@ -65,6 +68,7 @@ class ScmOwnerRepositoryJdbc(
             .param("location", entity.location)
             .param("company", entity.company)
             .param("followers", entity.followers)
+            .param("avatarUrl", entity.avatarUrl)
             .query(Int::class.java)
             .single()
 
@@ -103,7 +107,8 @@ class ScmOwnerRepositoryJdbc(
                    twitter_handle,
                    email,
                    location,
-                   company
+                   company,
+                   avatar_url
             FROM scm_owner
             WHERE id = :id
         """.trimIndent()
@@ -130,7 +135,8 @@ class ScmOwnerRepositoryJdbc(
                    twitter_handle,
                    email,
                    location,
-                   company
+                   company,
+                   avatar_url
             FROM scm_owner
             WHERE lower(login) = lower(:login)
         """.trimIndent()
@@ -157,7 +163,8 @@ class ScmOwnerRepositoryJdbc(
                    twitter_handle,
                    email,
                    location,
-                   company
+                   company,
+                   avatar_url
             FROM scm_owner
             WHERE provider = :provider
               AND lower(login) = lower(:login)
@@ -186,7 +193,8 @@ class ScmOwnerRepositoryJdbc(
                    twitter_handle,
                    email,
                    location,
-                   company
+                   company,
+                   avatar_url
             FROM scm_owner
             WHERE updated_at < (current_timestamp - interval '23 hours')
             ORDER BY random()
@@ -217,6 +225,7 @@ class ScmOwnerRepositoryJdbc(
                 homepage = rs.getString("homepage"),
                 twitterHandle = rs.getString("twitter_handle"),
                 email = rs.getString("email"),
+                avatarUrl = rs.getString("avatar_url"),
                 updatedAtTs = rs.getTimestamp("updated_at").toInstant()
             )
         }

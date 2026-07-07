@@ -236,6 +236,7 @@ internal class GitLabIntegrationRestClient(
         bio = bio?.takeIf { it.isNotBlank() },
         twitterUsername = twitter?.takeIf { it.isNotBlank() },
         followers = followers ?: 0,
+        avatarUrl = avatarUrl?.takeIf { it.isNotBlank() },
     )
 
     private fun GroupJson.toModel(): GitLabUser = GitLabUser(
@@ -250,6 +251,7 @@ internal class GitLabIntegrationRestClient(
         bio = description?.takeIf { it.isNotBlank() },
         twitterUsername = null,
         followers = 0,
+        avatarUrl = avatarUrl?.takeIf { it.isNotBlank() },
     )
 
     private data class ProjectJson(
@@ -289,6 +291,7 @@ internal class GitLabIntegrationRestClient(
         val websiteUrl: String? = null,
         val twitter: String? = null,
         val followers: Int? = null,
+        val avatarUrl: String? = null,
     )
 
     private data class GroupJson(
@@ -297,6 +300,7 @@ internal class GitLabIntegrationRestClient(
         val fullPath: String? = null,
         val name: String? = null,
         val description: String? = null,
+        val avatarUrl: String? = null,
     )
 
     private data class MarkdownResponse(val html: String? = null)

@@ -20,15 +20,21 @@ data class ScmOwnerEntity(
     val twitterHandle: String?,
     val email: String?,
 
+    val avatarUrl: String? = null,
+
     val updatedAtTs: Instant
 ) {
     val idNotNull: Int get() = requireNotNull(id)
 
-    fun getAvatarUrl(): String {
+    /**
+     * The API-provided avatar URL when captured; otherwise a best-effort URL derived from the id.
+     * GitHub always serves an avatar (incl. identicons) at the id-based URL, so the fallback is
+     * reliable there; for GitLab the id-based URL is only a guess for owners with a custom upload.
+     */
+    fun resolveAvatarUrl(): String {
+        avatarUrl?.let { return it }
         return when (provider) {
             ScmProvider.GITHUB -> "https://avatars.githubusercontent.com/u/${this.nativeId}?v=4"
-            // TODO(M3/M4): GitLab avatars are not derivable from the numeric id; store the
-            //  API-provided avatar_url on the owner and return it here.
             ScmProvider.GITLAB -> "https://gitlab.com/uploads/-/system/user/avatar/${this.nativeId}/avatar.png"
         }
     }
