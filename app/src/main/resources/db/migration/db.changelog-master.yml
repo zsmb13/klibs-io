@@ -177,4 +177,6 @@ databaseChangeLog:
       file: db/migration/2026-Q3/2026-07-03_add_provider_to_scm.yml
   - include:
       file: db/migration/2026-Q3/2026-07-07_recreate_project_index_with_gitlab_tags.yml
+  - include:
+      file: db/migration/2026-Q3/2026-07-07_add_provider_to_search_indexes.yml
 
