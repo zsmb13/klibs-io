@@ -80,6 +80,12 @@ klibs:
         request-cache-path: ${KLIBS_CACHE_DIR_REQUESTS:${user.dir}/cache/request-cache}
         request-cache-size-mb: ${KLIBS_CACHE_DIR_REQUEST_SIZE_MB:10}
       update-repos-per-iteration: ${KLIBS_UPDATE_GITHUB_REPOS_PER_ITERATION:3}
+    gitlab:
+      api-base-url: ${KLIBS_GITLAB_API_BASE_URL:https://gitlab.com/api/v4}
+      personal-access-token: ${KLIBS_GITLAB_TOKEN:}
+      cache:
+        request-cache-path: ${KLIBS_GITLAB_CACHE_DIR_REQUESTS:${user.dir}/cache/gitlab-request-cache}
+        request-cache-size-mb: ${KLIBS_GITLAB_CACHE_DIR_REQUEST_SIZE_MB:10}
   indexing: ${KLIBS_ENABLE_INDEXING:false}
   scheduling:
     process-indexing-queue:

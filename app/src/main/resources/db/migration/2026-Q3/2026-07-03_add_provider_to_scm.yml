@@ -1,0 +1,84 @@
+databaseChangeLog:
+  - changeSet:
+      id: add provider to scm_owner
+      author: marton.braun@jetbrains.com
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            columnExists:
+              tableName: scm_owner
+              columnName: provider
+      changes:
+        - addColumn:
+            tableName: scm_owner
+            columns:
+              - column:
+                  name: provider
+                  type: TEXT
+                  defaultValue: github
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: add scm_owner_provider_id_native unique constraint
+      author: marton.braun@jetbrains.com
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            uniqueConstraintExists:
+              tableName: scm_owner
+              constraintName: uq_scm_owner_provider_id_native
+      changes:
+        - addUniqueConstraint:
+            tableName: scm_owner
+            columnNames: provider, id_native
+            constraintName: uq_scm_owner_provider_id_native
+
+  - changeSet:
+      id: drop scm_owner id_native unique constraint
+      author: marton.braun@jetbrains.com
+      changes:
+        - sql:
+            sql: ALTER TABLE scm_owner DROP CONSTRAINT IF EXISTS scm_owner_id_native_key
+
+  - changeSet:
+      id: add provider to scm_repo
+      author: marton.braun@jetbrains.com
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            columnExists:
+              tableName: scm_repo
+              columnName: provider
+      changes:
+        - addColumn:
+            tableName: scm_repo
+            columns:
+              - column:
+                  name: provider
+                  type: TEXT
+                  defaultValue: github
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: add scm_repo_provider_id_native unique constraint
+      author: marton.braun@jetbrains.com
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            uniqueConstraintExists:
+              tableName: scm_repo
+              constraintName: uq_scm_repo_provider_id_native
+      changes:
+        - addUniqueConstraint:
+            tableName: scm_repo
+            columnNames: provider, id_native
+            constraintName: uq_scm_repo_provider_id_native
+
+  - changeSet:
+      id: drop scm_repo id_native unique constraint
+      author: marton.braun@jetbrains.com
+      changes:
+        - sql:
+            sql: ALTER TABLE scm_repo DROP CONSTRAINT IF EXISTS scm_repo_id_native_key

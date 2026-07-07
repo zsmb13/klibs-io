@@ -1,6 +1,7 @@
 package io.klibs.core.readme
 
-import io.klibs.integration.github.GitHubIntegration
+import io.klibs.core.owner.ScmProvider
+import io.klibs.integration.scm.ScmIntegrations
 import org.springframework.stereotype.Service
 
 data class GitHubIndexingReadmeContent(
@@ -12,7 +13,7 @@ data class GitHubIndexingReadmeContent(
 
 @Service
 class ReadmeContentBuilder(
-    private val gitHubIntegration: GitHubIntegration,
+    private val scmIntegrations: ScmIntegrations,
     private val readmeProcessors: List<ReadmeProcessor>,
 ) {
     fun buildFromMarkdown(
@@ -21,16 +22,20 @@ class ReadmeContentBuilder(
         ownerLogin: String,
         repoName: String,
         defaultBranch: String,
+        provider: ScmProvider = ScmProvider.GITHUB,
     ): GitHubIndexingReadmeContent {
-        val readmeHtml = gitHubIntegration.markdownToHtml(readmeMd, nativeId)
-            ?: error("No HTML content, even though its got Markdown readme? ghRepositoryId=$nativeId")
+        val scm = scmIntegrations.get(provider)
 
-        val processedReadmeHtml = processReadme(readmeHtml, ownerLogin, repoName, defaultBranch, ReadmeType.HTML)
-        val processedMarkdownReadme = gitHubIntegration.markdownRender(readmeMd, nativeId)
-            ?.let { processReadme(it, ownerLogin, repoName, defaultBranch, ReadmeType.MARKDOWN) }
-            ?: error("No Markdown content, even though its got Markdown readme? ghRepositoryId=$nativeId")
+        val readmeHtml = scm.markdownToHtml(readmeMd, nativeId)
+            ?: error("No HTML content, even though its got Markdown readme? repositoryId=$nativeId")
 
-        val minimizedReadme = processReadme(readmeMd, ownerLogin, repoName, defaultBranch, ReadmeType.MINIMIZED_MARKDOWN)
+        val processedReadmeHtml = processReadme(readmeHtml, ownerLogin, repoName, defaultBranch, ReadmeType.HTML, provider)
+        val processedMarkdownReadme = scm.markdownRender(readmeMd, nativeId)
+            ?.let { processReadme(it, ownerLogin, repoName, defaultBranch, ReadmeType.MARKDOWN, provider) }
+            ?: error("No Markdown content, even though its got Markdown readme? repositoryId=$nativeId")
+
+        val minimizedReadme =
+            processReadme(readmeMd, ownerLogin, repoName, defaultBranch, ReadmeType.MINIMIZED_MARKDOWN, provider)
 
         return GitHubIndexingReadmeContent(
             raw = readmeMd,
@@ -46,6 +51,7 @@ class ReadmeContentBuilder(
         repoName: String,
         defaultBranch: String,
         type: ReadmeType,
+        provider: ScmProvider,
     ) = readmeProcessors.filter { processor -> processor.isApplicable(type) }
         .fold(readmeContent) { processedReadme, processor ->
             processor.process(
@@ -53,6 +59,7 @@ class ReadmeContentBuilder(
                 readmeOwner = ownerLogin,
                 repoName,
                 defaultBranch,
+                provider,
             )
         }
 }

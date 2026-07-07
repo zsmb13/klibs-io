@@ -10,8 +10,10 @@ import io.klibs.core.scm.repository.ScmRepositoryRepository
 import io.klibs.core.readme.service.ReadmeService
 import io.klibs.core.readme.impl.ReadmeMinimizationProcessor
 import io.klibs.integration.ai.ProjectDescriptionGenerator
-import io.klibs.integration.github.GitHubIntegration
-import io.klibs.integration.github.model.ReadmeFetchResult
+import io.klibs.core.owner.ScmProvider
+import io.klibs.integration.scm.ScmIntegration
+import io.klibs.integration.scm.ScmIntegrations
+import io.klibs.integration.scm.model.ScmReadmeFetchResult
 import io.klibs.integration.maven.MavenArtifact
 import io.klibs.integration.maven.ScraperType
 import org.junit.jupiter.api.Test
@@ -20,6 +22,7 @@ import io.klibs.core.readme.GitHubIndexingReadmeContent
 import io.klibs.core.readme.ReadmeContentBuilder
 import org.mockito.kotlin.any
 import org.mockito.kotlin.argumentCaptor
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
@@ -37,7 +40,8 @@ class ProjectIndexingServicePersistReadmeTest {
     private val scmOwnerRepository: io.klibs.core.owner.ScmOwnerRepository = mock()
     private val tagsGenerator: TagsGenerationService = mock()
     private val projectTagRepository: ProjectTagRepository = mock()
-    private val gitHubIntegration: GitHubIntegration = mock()
+    private val scmIntegration: ScmIntegration = mock { on { provider } doReturn ScmProvider.GITHUB }
+    private val scmIntegrations = ScmIntegrations(listOf(scmIntegration))
     private val readmeContentBuilder: ReadmeContentBuilder = mock()
     private val androidxReadmeProvider: AndroidxReadmeProvider = mock()
     private val readmeMinimizer: ReadmeMinimizationProcessor = mock()
@@ -52,7 +56,7 @@ class ProjectIndexingServicePersistReadmeTest {
         scmOwnerRepository = scmOwnerRepository,
         tagsGenerationService = tagsGenerator,
         projectTagRepository = projectTagRepository,
-        gitHubIntegration = gitHubIntegration,
+        scmIntegrations = scmIntegrations,
         readmeContentBuilder = readmeContentBuilder,
         descriptionBackoffProvider = descriptionBackoffProvider,
         tagsBackoffProvider = tagsBackoffProvider,
@@ -106,8 +110,8 @@ class ProjectIndexingServicePersistReadmeTest {
 
         whenever(projectRepository.findByNameAndScmRepoId(repoName, scmRepoId)).thenReturn(null)
         whenever(projectRepository.insert(any())).thenReturn(persistedProject)
-        whenever(gitHubIntegration.getReadmeWithModifiedSinceCheck(repoNativeId, Instant.EPOCH))
-            .thenReturn(ReadmeFetchResult.Content("# Title"))
+        whenever(scmIntegration.getReadmeWithModifiedSinceCheck(repoNativeId, Instant.EPOCH))
+            .thenReturn(ScmReadmeFetchResult.Content("# Title"))
         whenever(
             readmeContentBuilder.buildFromMarkdown(
                 readmeMd = "# Title",
@@ -186,10 +190,10 @@ class ProjectIndexingServicePersistReadmeTest {
             inserted.description
         )
 
-        verify(readmeMinimizer, never()).process(any(), any(), any(), any())
+        verify(readmeMinimizer, never()).process(any(), any(), any(), any(), any())
         verify(readmeService, never()).writeReadmeFiles(any(), any(), any(), any(), any(), any())
         verify(scmRepositoryRepository, never()).update(any())
-        verify(gitHubIntegration, never()).getReadmeWithModifiedSinceCheck(any(), any())
+        verify(scmIntegration, never()).getReadmeWithModifiedSinceCheck(any(), any())
     }
 
     @Test

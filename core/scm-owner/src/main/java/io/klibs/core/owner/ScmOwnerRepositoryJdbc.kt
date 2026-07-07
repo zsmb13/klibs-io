@@ -12,6 +12,7 @@ class ScmOwnerRepositoryJdbc(
     override fun upsert(entity: ScmOwnerEntity): ScmOwnerEntity {
         val sql = """
             INSERT INTO scm_owner (login,
+                                   provider,
                                    id_native,
                                    type,
                                    name,
@@ -22,8 +23,10 @@ class ScmOwnerRepositoryJdbc(
                                    location,
                                    company,
                                    followers,
+                                   avatar_url,
                                    updated_at)
             VALUES (:login,
+                    :provider,
                     :idGh,
                     :type,
                     :name,
@@ -34,8 +37,9 @@ class ScmOwnerRepositoryJdbc(
                     :location,
                     :company,
                     :followers,
+                    :avatarUrl,
                     current_timestamp)
-            ON CONFLICT (id_native) DO UPDATE
+            ON CONFLICT (provider, id_native) DO UPDATE
                 SET login          = :login,
                     type           = :type,
                     name           = :name,
@@ -46,12 +50,14 @@ class ScmOwnerRepositoryJdbc(
                     location       = :location,
                     company        = :company,
                     followers      = :followers,
+                    avatar_url     = :avatarUrl,
                     updated_at     = current_timestamp
             RETURNING id;
         """.trimIndent()
 
         val id = jdbcClient.sql(sql)
             .param("idGh", entity.nativeId)
+            .param("provider", entity.provider.serializableName)
             .param("login", entity.login)
             .param("type", entity.type.serializableName)
             .param("name", entity.name)
@@ -62,6 +68,7 @@ class ScmOwnerRepositoryJdbc(
             .param("location", entity.location)
             .param("company", entity.company)
             .param("followers", entity.followers)
+            .param("avatarUrl", entity.avatarUrl)
             .query(Int::class.java)
             .single()
 
@@ -70,14 +77,16 @@ class ScmOwnerRepositoryJdbc(
         }
     }
 
-    override fun updateLoginByNativeId(nativeId: Long, newLogin: String): Boolean {
+    override fun updateLoginByNativeId(provider: ScmProvider, nativeId: Long, newLogin: String): Boolean {
         val sql = """
-            UPDATE scm_owner 
-            SET login = :newLogin 
-            WHERE id_native = :nativeId
+            UPDATE scm_owner
+            SET login = :newLogin
+            WHERE provider = :provider
+              AND id_native = :nativeId
         """.trimIndent()
 
         return jdbcClient.sql(sql)
+            .param("provider", provider.serializableName)
             .param("nativeId", nativeId)
             .param("newLogin", newLogin)
             .update() == 1
@@ -88,6 +97,7 @@ class ScmOwnerRepositoryJdbc(
             SELECT id,
                    updated_at,
                    login,
+                   provider,
                    id_native,
                    followers,
                    type,
@@ -97,7 +107,8 @@ class ScmOwnerRepositoryJdbc(
                    twitter_handle,
                    email,
                    location,
-                   company
+                   company,
+                   avatar_url
             FROM scm_owner
             WHERE id = :id
         """.trimIndent()
@@ -114,6 +125,7 @@ class ScmOwnerRepositoryJdbc(
             SELECT id,
                    updated_at,
                    login,
+                   provider,
                    id_native,
                    followers,
                    type,
@@ -123,7 +135,8 @@ class ScmOwnerRepositoryJdbc(
                    twitter_handle,
                    email,
                    location,
-                   company
+                   company,
+                   avatar_url
             FROM scm_owner
             WHERE lower(login) = lower(:login)
         """.trimIndent()
@@ -135,11 +148,12 @@ class ScmOwnerRepositoryJdbc(
             .getOrNull()
     }
 
-    override fun findForUpdate(): ScmOwnerEntity? {
+    override fun findByLogin(provider: ScmProvider, login: String): ScmOwnerEntity? {
         val sql = """
             SELECT id,
                    updated_at,
                    login,
+                   provider,
                    id_native,
                    followers,
                    type,
@@ -149,7 +163,38 @@ class ScmOwnerRepositoryJdbc(
                    twitter_handle,
                    email,
                    location,
-                   company
+                   company,
+                   avatar_url
+            FROM scm_owner
+            WHERE provider = :provider
+              AND lower(login) = lower(:login)
+        """.trimIndent()
+
+        return jdbcClient.sql(sql)
+            .param("provider", provider.serializableName)
+            .param("login", login)
+            .query(SCM_OWNER_ENTITY_ROW_MAPPER)
+            .optional()
+            .getOrNull()
+    }
+
+    override fun findForUpdate(): ScmOwnerEntity? {
+        val sql = """
+            SELECT id,
+                   updated_at,
+                   login,
+                   provider,
+                   id_native,
+                   followers,
+                   type,
+                   name,
+                   description,
+                   homepage,
+                   twitter_handle,
+                   email,
+                   location,
+                   company,
+                   avatar_url
             FROM scm_owner
             WHERE updated_at < (current_timestamp - interval '23 hours')
             ORDER BY random()
@@ -169,6 +214,7 @@ class ScmOwnerRepositoryJdbc(
             ScmOwnerEntity(
                 id = rs.getInt("id"),
                 login = rs.getString("login"),
+                provider = ScmProvider.findBySerializableName(rs.getString("provider")),
                 nativeId = rs.getLong("id_native"),
                 type = ScmOwnerType.findBySerializableName(rs.getString("type")),
                 name = rs.getString("name"),
@@ -179,6 +225,7 @@ class ScmOwnerRepositoryJdbc(
                 homepage = rs.getString("homepage"),
                 twitterHandle = rs.getString("twitter_handle"),
                 email = rs.getString("email"),
+                avatarUrl = rs.getString("avatar_url"),
                 updatedAtTs = rs.getTimestamp("updated_at").toInstant()
             )
         }

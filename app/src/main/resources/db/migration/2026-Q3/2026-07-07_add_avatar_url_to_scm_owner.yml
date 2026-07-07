@@ -1,0 +1,19 @@
+databaseChangeLog:
+  - changeSet:
+      id: add avatar_url to scm_owner
+      author: marton.braun@jetbrains.com
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            columnExists:
+              tableName: scm_owner
+              columnName: avatar_url
+      changes:
+        - addColumn:
+            tableName: scm_owner
+            columns:
+              - column:
+                  name: avatar_url
+                  type: TEXT
+                  constraints:
+                    nullable: true

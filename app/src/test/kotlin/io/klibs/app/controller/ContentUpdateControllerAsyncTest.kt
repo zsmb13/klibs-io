@@ -13,6 +13,7 @@ import io.klibs.core.search.service.SearchService
 import org.junit.jupiter.api.Test
 import org.mockito.Mockito.verify
 import org.mockito.kotlin.any
+import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.whenever
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.MediaType
@@ -51,7 +52,7 @@ class ContentUpdateControllerAsyncTest : SmokeTestBase() {
     @Test
     fun `updateProjectTags should return immediately and call refreshSearchViewsAsync`() {
         val request = UpdateProjectTagsRequest("test-project", "test-owner", listOf("tag1", "tag2"))
-        whenever(projectService.updateProjectTags(any(), any(), any(), any())).thenReturn(listOf("tag1", "tag2"))
+        whenever(projectService.updateProjectTags(any(), any(), any(), any(), anyOrNull())).thenReturn(listOf("tag1", "tag2"))
 
         mockMvc.patch("/content/project/tags") {
             contentType = MediaType.APPLICATION_JSON
@@ -110,7 +111,8 @@ class ContentUpdateControllerAsyncTest : SmokeTestBase() {
                 any(),
                 any(),
                 any(),
-                any()
+                any(),
+                anyOrNull()
             )
         ).thenThrow(IllegalArgumentException("Invalid update tag request."))
 

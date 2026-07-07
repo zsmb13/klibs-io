@@ -1,6 +1,7 @@
 package io.klibs.core.search.dto.repository
 
 import io.klibs.core.owner.ScmOwnerType
+import io.klibs.core.owner.ScmProvider
 import io.klibs.core.pckg.model.PackagePlatform
 import java.time.Instant
 
@@ -14,6 +15,7 @@ data class SearchProjectResult(
 
     val ownerType: ScmOwnerType,
     val ownerLogin: String,
+    val provider: ScmProvider,
 
     val licenseName: String?,
 

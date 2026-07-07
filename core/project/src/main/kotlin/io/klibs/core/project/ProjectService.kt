@@ -1,5 +1,6 @@
 package io.klibs.core.project
 
+import io.klibs.core.owner.ScmProvider
 import io.klibs.core.pckg.service.PackageService
 import io.klibs.core.pckg.model.PackageOverview
 import io.klibs.core.pckg.model.PackagePlatform
@@ -116,9 +117,13 @@ class ProjectService(
         projectName: String,
         ownerLogin: String,
         tags: List<String>,
-        tagsType: TagOrigin
+        tagsType: TagOrigin,
+        provider: ScmProvider? = null,
     ): List<String> {
-        val projectEntity = projectRepository.findByNameAndOwnerLogin(projectName, ownerLogin)
+        val projectEntity = (
+            if (provider != null) projectRepository.findByNameAndOwnerLogin(provider, projectName, ownerLogin)
+            else projectRepository.findByNameAndOwnerLogin(projectName, ownerLogin)
+            )
             ?: throw IllegalArgumentException("Project $ownerLogin/$projectName not found")
         val projectId = projectEntity.idNotNull
 
@@ -128,7 +133,7 @@ class ProjectService(
             .toSet()
 
         if (normalizedTags.isEmpty()) {
-            if (tagsType == TagOrigin.GITHUB) {
+            if (tagsType.isScmTopic) {
                 projectTagRepository.deleteByProjectIdAndOrigin(projectId, tagsType)
                 return emptyList()
             } else {
@@ -144,7 +149,7 @@ class ProjectService(
             allowedProjectTagsRepository.existsById(tag)
         }
 
-        if (invalidTags.isNotEmpty() && tagsType != TagOrigin.GITHUB) {
+        if (invalidTags.isNotEmpty() && !tagsType.isScmTopic) {
             throw IllegalArgumentException("Invalid tags were provided. " +
                     "After normalization they are: ${invalidTags.joinToString(", ")}")
         }
@@ -179,6 +184,7 @@ private fun ProjectEntity.toDetails(
 ): ProjectDetails {
     return ProjectDetails(
         id = this.idNotNull,
+        provider = scmRepositoryEntity.provider,
         ownerType = scmRepositoryEntity.ownerType,
         ownerLogin = scmRepositoryEntity.ownerLogin,
         repoName = scmRepositoryEntity.name,

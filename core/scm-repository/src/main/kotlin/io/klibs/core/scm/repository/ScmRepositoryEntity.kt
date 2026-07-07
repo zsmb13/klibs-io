@@ -1,10 +1,16 @@
 package io.klibs.core.scm.repository
 
 import io.klibs.core.owner.ScmOwnerType
+import io.klibs.core.owner.ScmProvider
 import java.time.Instant
 
 data class ScmRepositoryEntity(
     val id: Int? = null,
+
+    /**
+     * SCM provider hosting this repository (GitHub, GitLab, ...)
+     */
+    val provider: ScmProvider = ScmProvider.GITHUB,
 
     /**
      * ID assigned by the scm, such as GitHub's native ID for the given repository

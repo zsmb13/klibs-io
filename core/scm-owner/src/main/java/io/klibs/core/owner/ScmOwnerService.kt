@@ -24,7 +24,7 @@ private fun ScmOwnerEntity.toAuthor(): ScmOwnerAuthor {
     return ScmOwnerAuthor(
         id = this.idNotNull,
         login = this.login,
-        avatarUrl = getAvatarUrl(),
+        avatarUrl = resolveAvatarUrl(),
         name = this.name,
         description = this.description,
         location = this.location,
@@ -40,7 +40,7 @@ private fun ScmOwnerEntity.toOrganization(): ScmOwnerOrganization {
     return ScmOwnerOrganization(
         id = this.idNotNull,
         login = this.login,
-        avatarUrl = getAvatarUrl(),
+        avatarUrl = resolveAvatarUrl(),
         name = this.name,
         description = this.description,
         homepage = this.homepage,

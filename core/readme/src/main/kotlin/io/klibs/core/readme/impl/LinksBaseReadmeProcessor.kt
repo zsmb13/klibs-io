@@ -1,5 +1,6 @@
 package io.klibs.core.readme.impl
 
+import io.klibs.core.owner.ScmProvider
 import io.klibs.core.readme.ReadmeProcessor
 import io.klibs.core.readme.service.GithubLfsDetector
 import java.net.URI
@@ -8,7 +9,7 @@ import java.net.URISyntaxException
 abstract class LinksBaseReadmeProcessor(
     protected val lfsDetector: GithubLfsDetector
 ) : ReadmeProcessor {
-    protected val GITHUB_URL = "https://github.com"
+    // GitHub LFS content is served from a dedicated host; only GitHub raw URLs are rewritten.
     protected val GITHUB_RAW_CONTENT_BASE_URL = "https://raw.githubusercontent.com"
     protected val GITHUB_LFS_CONTENT_BASE_URL = "https://media.githubusercontent.com/media"
     private val rawContentRegex = Regex("src=\"(?!https?://|#)([^\"]*)\"")
@@ -18,16 +19,15 @@ abstract class LinksBaseReadmeProcessor(
         readmeContent: String,
         readmeOwner: String,
         readmeRepositoryName: String,
-        repositoryDefaultBranch: String
+        repositoryDefaultBranch: String,
+        provider: ScmProvider
     ): String {
+        val blobBase = provider.blobBaseUrl(readmeOwner, readmeRepositoryName, repositoryDefaultBranch)
+        val rawBase = provider.rawContentBaseUrl(readmeOwner, readmeRepositoryName, repositoryDefaultBranch)
         return replaceRelativeLinks(
             readmeContent,
-            hrefUrlBuilder = { link ->
-                "$GITHUB_URL/$readmeOwner/$readmeRepositoryName/blob/$repositoryDefaultBranch/$link"
-            },
-            srcUrlBuilder = { link ->
-                resolveLfsUrl("$GITHUB_RAW_CONTENT_BASE_URL/$readmeOwner/$readmeRepositoryName/$repositoryDefaultBranch/$link")
-            },
+            hrefUrlBuilder = { link -> "$blobBase/$link" },
+            srcUrlBuilder = { link -> resolveLfsUrl(provider, "$rawBase/$link") },
         )
     }
 
@@ -52,7 +52,9 @@ abstract class LinksBaseReadmeProcessor(
         }
     }
 
-    protected fun resolveLfsUrl(rawUrl: String): String {
+    protected fun resolveLfsUrl(provider: ScmProvider, rawUrl: String): String {
+        // GitLab serves LFS content transparently from the raw URL; only GitHub needs a rewrite.
+        if (provider != ScmProvider.GITHUB) return rawUrl
         return if (lfsDetector.isLfsFile(rawUrl)) {
             rawUrl.replace(GITHUB_RAW_CONTENT_BASE_URL, GITHUB_LFS_CONTENT_BASE_URL)
         } else {

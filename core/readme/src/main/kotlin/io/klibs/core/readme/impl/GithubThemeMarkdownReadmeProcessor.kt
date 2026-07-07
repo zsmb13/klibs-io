@@ -1,5 +1,6 @@
 package io.klibs.core.readme.impl
 
+import io.klibs.core.owner.ScmProvider
 import io.klibs.core.readme.ReadmeType
 import org.springframework.stereotype.Service
 
@@ -13,10 +14,11 @@ class GithubThemeMarkdownReadmeProcessor : GithubThemeBaseReadmeProcessor() {
         readmeContent: String,
         readmeOwner: String,
         readmeRepositoryName: String,
-        repositoryDefaultBranch: String
+        repositoryDefaultBranch: String,
+        provider: ScmProvider
     ): String {
         return super
-            .process(readmeContent, readmeOwner, readmeRepositoryName, repositoryDefaultBranch)
+            .process(readmeContent, readmeOwner, readmeRepositoryName, repositoryDefaultBranch, provider)
             .replace(markdownDarkPattern, "")
             .replace(markdownLightPattern, "$1$2")
      }
