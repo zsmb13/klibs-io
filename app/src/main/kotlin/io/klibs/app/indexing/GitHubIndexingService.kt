@@ -396,9 +396,7 @@ class GitHubIndexingService(
                 scmRepositoryEntity.name,
                 scmRepositoryEntity.ownerLogin,
                 repositoryTopics,
-                // TODO(M4 follow-up): TagOrigin has no GITLAB variant yet; topic tags from any
-                //  provider are currently labelled GITHUB.
-                TagOrigin.GITHUB,
+                TagOrigin.fromScmProvider(scm.provider),
                 provider = scm.provider,
             )
         } catch (e: Exception) {

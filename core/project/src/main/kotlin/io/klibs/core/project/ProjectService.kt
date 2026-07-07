@@ -133,7 +133,7 @@ class ProjectService(
             .toSet()
 
         if (normalizedTags.isEmpty()) {
-            if (tagsType == TagOrigin.GITHUB) {
+            if (tagsType.isScmTopic) {
                 projectTagRepository.deleteByProjectIdAndOrigin(projectId, tagsType)
                 return emptyList()
             } else {
@@ -149,7 +149,7 @@ class ProjectService(
             allowedProjectTagsRepository.existsById(tag)
         }
 
-        if (invalidTags.isNotEmpty() && tagsType != TagOrigin.GITHUB) {
+        if (invalidTags.isNotEmpty() && !tagsType.isScmTopic) {
             throw IllegalArgumentException("Invalid tags were provided. " +
                     "After normalization they are: ${invalidTags.joinToString(", ")}")
         }
