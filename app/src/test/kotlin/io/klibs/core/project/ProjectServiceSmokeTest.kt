@@ -1,6 +1,7 @@
 package io.klibs.core.project
 
 import io.klibs.core.owner.ScmOwnerType
+import io.klibs.core.owner.ScmProvider
 import io.klibs.core.pckg.service.PackageService
 import io.klibs.core.pckg.model.PackagePlatform
 import io.klibs.core.project.entity.Marker
@@ -229,7 +230,8 @@ class ProjectServiceSmokeTest {
         val platforms = listOf(PackagePlatform.JVM, PackagePlatform.JS)
 
         // Mock repository responses
-        `when`(projectRepository.findManyByProjectNameAndOwnerLogin(any())).thenReturn(listOf(projectEntity))
+        `when`(projectRepository.findByNameAndOwnerLogin(ScmProvider.GITHUB, projectName, ownerLogin))
+            .thenReturn(projectEntity)
         `when`(scmRepositoryRepository.findById(scmRepoId)).thenReturn(scmRepositoryEntity)
         `when`(projectRepository.findPlatformsById(projectEntity.idNotNull)).thenReturn(platforms)
         `when`(markerRepository.findAllByProjectId(projectEntity.idNotNull)).thenReturn(projectMarkers)

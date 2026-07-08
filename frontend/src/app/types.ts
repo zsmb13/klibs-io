@@ -1,5 +1,8 @@
+export type ScmProvider = 'github' | 'gitlab';
+
 export interface ProjectSearchResults {
 	id: number;
+	provider: ScmProvider;
 	name: string;
 	description: null | string;
 	scmLink: string;
@@ -46,7 +49,13 @@ export interface PackageSearchResults {
 }
 
 export function getProjectLink(projectOverview: ProjectSearchResults) {
-	return `/project/${projectOverview.ownerLogin}/${projectOverview.name}`;
+	const params = new URLSearchParams();
+	if (projectOverview.provider !== 'github') {
+		params.set('provider', projectOverview.provider);
+	}
+
+	const query = params.toString();
+	return `/project/${projectOverview.ownerLogin}/${projectOverview.name}${query ? `?${query}` : ''}`;
 }
 
 export function getOwnerPrefix(projectOverview: ProjectSearchResults) {
@@ -54,7 +63,13 @@ export function getOwnerPrefix(projectOverview: ProjectSearchResults) {
 }
 
 export function getOwnerLink(projectOverview: ProjectSearchResults) {
-	return `/${getOwnerPrefix(projectOverview)}/${projectOverview.ownerLogin}`;
+	const params = new URLSearchParams();
+	if (projectOverview.provider !== 'github') {
+		params.set('provider', projectOverview.provider);
+	}
+
+	const query = params.toString();
+	return `/${getOwnerPrefix(projectOverview)}/${projectOverview.ownerLogin}${query ? `?${query}` : ''}`;
 }
 
 export function isFeaturedProject(projectOverview: ProjectSearchResults) {
@@ -275,6 +290,7 @@ export interface SearchParams {
 	page: number;
 	limit?: number;
 	owner?: string;
+	provider?: ScmProvider;
 	tags?: string[];
 	mode?: SearchMode;
 	markers?: string[];

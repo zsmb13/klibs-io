@@ -1,13 +1,19 @@
 import OrganizationPageContent from './organization-page-content'
 import {getOwnerDetails, searchProjects} from "@/app/api";
-import {OwnerOrganization} from "@/app/types";
+import {OwnerOrganization, ScmProvider} from "@/app/types";
 
 type MetadataParamsProps = {
     login: string;
 };
 
-export async function generateMetadata({params}: { params: MetadataParamsProps }) {
-    const org = await getOwnerDetails<OwnerOrganization>(params.login);
+type SearchParamsProps = {
+    provider?: ScmProvider;
+};
+
+export async function generateMetadata(
+    {params, searchParams}: { params: MetadataParamsProps, searchParams: SearchParamsProps }
+) {
+    const org = await getOwnerDetails<OwnerOrganization>(params.login, searchParams.provider);
 
     const title = org?.name || params.login;
     const description = org?.description || '';
@@ -26,9 +32,11 @@ export async function generateMetadata({params}: { params: MetadataParamsProps }
     };
 }
 
-export default async function Page({params}: { params: MetadataParamsProps }) {
+export default async function Page(
+    {params, searchParams}: { params: MetadataParamsProps, searchParams: SearchParamsProps }
+) {
     const [organization, projects] = await Promise.all([
-        getOwnerDetails<OwnerOrganization>(params.login),
+        getOwnerDetails<OwnerOrganization>(params.login, searchParams.provider),
         searchProjects({owner: params.login, page: 1}),
     ]);
 

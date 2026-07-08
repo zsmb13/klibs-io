@@ -1,5 +1,6 @@
 package io.klibs.core.project
 
+import io.klibs.core.owner.ScmProvider
 import io.klibs.core.pckg.service.PackageService
 import io.klibs.core.pckg.model.PackageOverview
 import io.klibs.core.pckg.model.PackagePlatform
@@ -35,8 +36,13 @@ class ProjectService(
     private val scmRepoHealthComponentsRepository: ScmRepoHealthComponentsRepository,
 ) {
     @Transactional(readOnly = true)
-    fun getProjectDetailsByName(ownerLogin: String, projectName: String): ProjectDetails? {
-        return getProjectDetailsByNames(listOf(projectName to ownerLogin)).firstOrNull()
+    fun getProjectDetailsByName(
+        ownerLogin: String,
+        projectName: String,
+        provider: ScmProvider = ScmProvider.GITHUB,
+    ): ProjectDetails? {
+        val projectEntity = projectRepository.findByNameAndOwnerLogin(provider, projectName, ownerLogin) ?: return null
+        return buildProjectDetails(projectEntity)
     }
 
     @Transactional(readOnly = true)
@@ -72,14 +78,22 @@ class ProjectService(
     }
 
     @Transactional(readOnly = true)
-    fun getLatestProjectPackages(ownerLogin: String, projectName: String): List<PackageOverview> {
-        val projectEntity = projectRepository.findByNameAndOwnerLogin(projectName, ownerLogin) ?: return emptyList()
+    fun getLatestProjectPackages(
+        ownerLogin: String,
+        projectName: String,
+        provider: ScmProvider = ScmProvider.GITHUB,
+    ): List<PackageOverview> {
+        val projectEntity = projectRepository.findByNameAndOwnerLogin(provider, projectName, ownerLogin) ?: return emptyList()
         return packageService.getLatestPackagesByProjectId(projectEntity.idNotNull)
     }
 
     @Transactional(readOnly = true)
-    fun getProjectReadmeMd(ownerLogin: String, projectName: String): String? {
-        val projectEntity = projectRepository.findByNameAndOwnerLogin(projectName, ownerLogin) ?: return null
+    fun getProjectReadmeMd(
+        ownerLogin: String,
+        projectName: String,
+        provider: ScmProvider = ScmProvider.GITHUB,
+    ): String? {
+        val projectEntity = projectRepository.findByNameAndOwnerLogin(provider, projectName, ownerLogin) ?: return null
         return readmeService.readReadmeMd(
             ReadmeService.ProjectInfo(
                 projectEntity.idNotNull,
@@ -91,8 +105,12 @@ class ProjectService(
     }
 
     @Transactional(readOnly = true)
-    fun getProjectReadmeHtml(ownerLogin: String, projectName: String): String? {
-        val projectEntity = projectRepository.findByNameAndOwnerLogin(projectName, ownerLogin) ?: return null
+    fun getProjectReadmeHtml(
+        ownerLogin: String,
+        projectName: String,
+        provider: ScmProvider = ScmProvider.GITHUB,
+    ): String? {
+        val projectEntity = projectRepository.findByNameAndOwnerLogin(provider, projectName, ownerLogin) ?: return null
         return readmeService.readReadmeHtml(
             ReadmeService.ProjectInfo(
                 projectEntity.idNotNull,
@@ -116,9 +134,13 @@ class ProjectService(
         projectName: String,
         ownerLogin: String,
         tags: List<String>,
-        tagsType: TagOrigin
+        tagsType: TagOrigin,
+        provider: ScmProvider? = null,
     ): List<String> {
-        val projectEntity = projectRepository.findByNameAndOwnerLogin(projectName, ownerLogin)
+        val projectEntity = (
+            if (provider != null) projectRepository.findByNameAndOwnerLogin(provider, projectName, ownerLogin)
+            else projectRepository.findByNameAndOwnerLogin(projectName, ownerLogin)
+            )
             ?: throw IllegalArgumentException("Project $ownerLogin/$projectName not found")
         val projectId = projectEntity.idNotNull
 
@@ -179,6 +201,7 @@ private fun ProjectEntity.toDetails(
 ): ProjectDetails {
     return ProjectDetails(
         id = this.idNotNull,
+        provider = scmRepositoryEntity.provider,
         ownerType = scmRepositoryEntity.ownerType,
         ownerLogin = scmRepositoryEntity.ownerLogin,
         repoName = scmRepositoryEntity.name,

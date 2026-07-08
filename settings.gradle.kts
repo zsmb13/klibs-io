@@ -39,8 +39,10 @@ include(
 
     ":integrations:ai",
     ":integrations:github",
+    ":integrations:gitlab",
     ":integrations:maven",
     ":integrations:mcp",
+    ":integrations:scm",
 )
 
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")

@@ -1,5 +1,6 @@
 package io.klibs.core.readme.impl
 
+import io.klibs.core.owner.ScmProvider
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 
@@ -73,7 +74,7 @@ class GithubThemeMarkdownReadmeProcessorTest {
             </table>
             """.trimIndent()
 
-        val processedMarkdownReadme = processor.process(readmeContent, "Kotlin", "kotlindl", "master")
+        val processedMarkdownReadme = processor.process(readmeContent, "Kotlin", "kotlindl", "master", ScmProvider.GITHUB)
 
         Assertions.assertEquals(expectedReadmeContent, processedMarkdownReadme)
     }

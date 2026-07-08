@@ -1,6 +1,7 @@
 package io.klibs.core.search.repository
 
 import io.klibs.core.owner.ScmOwnerType
+import io.klibs.core.owner.ScmProvider
 import io.klibs.core.pckg.model.PackagePlatform
 import io.klibs.core.pckg.model.PackageTarget
 import io.klibs.core.pckg.model.TargetGroup
@@ -44,6 +45,7 @@ class PackageSearchRepositoryJdbc(
             description = rs.getString("latest_description"),
             ownerType = ScmOwnerType.findBySerializableName(rs.getString("owner_type")),
             ownerLogin = rs.getString("owner_login"),
+            provider = ScmProvider.findBySerializableName(rs.getString("provider")),
             licenseName = rs.getString("latest_license_name"),
             latestVersion = rs.getString("latest_version"),
             releaseTs = rs.getTimestamp("release_ts").toInstant(),
@@ -94,7 +96,7 @@ class PackageSearchRepositoryJdbc(
 
         val sql = buildString {
             append("SELECT group_id, artifact_id, latest_version, latest_description, release_ts, ")
-            append("owner_type, owner_login, latest_license_name, array_to_string(platforms, ',') AS platforms, ")
+            append("owner_type, owner_login, provider, latest_license_name, array_to_string(platforms, ',') AS platforms, ")
             append("targets")
 
             // For debugging and testing purposes

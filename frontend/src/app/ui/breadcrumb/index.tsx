@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import {textCn} from "@rescui/typography";
 
-import {getOwnerLink, PackageDetails, PackageOverview, ProjectDetails} from "@/app/types";
+import {getOwnerLink, getProjectLink, PackageDetails, PackageOverview, ProjectDetails} from "@/app/types";
 import {BreadcrumbsSelector, BreadcrumbsSelectorProps} from "@/app/ui/breadcrumb/selector";
 import {usePathname} from "next/navigation";
 
@@ -31,8 +31,8 @@ export function PackageBreadcrumbs({projectPackage, packageVersions, version, pr
     packageVersions: PackageOverview[] | null,
     parentProject?: ProjectDetails | null,
 }) {
-    const organizationLink = `/organization/${parentProject?.ownerLogin}/`;
-    const parentLink = `/project/${parentProject?.ownerLogin}/${parentProject?.name}`;
+    const organizationLink = parentProject ? getOwnerLink(parentProject) : '/';
+    const parentLink = parentProject ? getProjectLink(parentProject) : '/';
     const artifactLink = `/package/${projectPackage.groupId}/${projectPackage.artifactId}`;
 
     const packages: BreadcrumbsSelectorProps = {

@@ -1,5 +1,6 @@
 package io.klibs.core.scm.repository
 
+import io.klibs.core.owner.ScmProvider
 import java.time.Instant
 
 interface ScmRepositoryRepository {
@@ -14,7 +15,13 @@ interface ScmRepositoryRepository {
 
     fun findByNativeId(nativeId: Long): ScmRepositoryEntity?
 
+    /** Provider-scoped lookup; use during indexing since native ids can collide across providers. */
+    fun findByNativeId(provider: ScmProvider, nativeId: Long): ScmRepositoryEntity?
+
     fun findByName(ownerLogin: String, name: String): ScmRepositoryEntity?
+
+    /** Provider-scoped lookup; use during indexing since owner/name slugs can collide across providers. */
+    fun findByName(provider: ScmProvider, ownerLogin: String, name: String): ScmRepositoryEntity?
 
     fun findIdByName(ownerLogin: String, name: String): Int?
 

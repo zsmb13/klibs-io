@@ -1,6 +1,7 @@
 package io.klibs.core.project
 
 import io.klibs.core.owner.ScmOwnerType
+import io.klibs.core.owner.ScmProvider
 import org.junit.jupiter.api.Test
 import java.time.Instant
 import kotlin.test.assertEquals
@@ -13,12 +14,16 @@ class ProjectDetailsLinkTest {
         repoName: String = "someRepo",
         name: String = "someProject",
         hasGhPages: Boolean = false,
+        hasIssues: Boolean = false,
+        hasWiki: Boolean = false,
         hasReadme: Boolean = false,
         linkHomepage: String? = null,
+        provider: ScmProvider = ScmProvider.GITHUB,
     ): ProjectDetails {
         val now = Instant.now()
         return ProjectDetails(
             id = 1,
+            provider = provider,
             ownerType = ScmOwnerType.ORGANIZATION,
             ownerLogin = ownerLogin,
             repoName = repoName,
@@ -29,8 +34,8 @@ class ProjectDetailsLinkTest {
             latestReleasePublishedAt = now,
             linkHomepage = linkHomepage,
             hasGhPages = hasGhPages,
-            hasIssues = false,
-            hasWiki = false,
+            hasIssues = hasIssues,
+            hasWiki = hasWiki,
             hasReadme = hasReadme,
             stars = 0,
             createdAt = now,
@@ -73,6 +78,31 @@ class ProjectDetailsLinkTest {
     fun `regular project homepage returns null when linkHomepage is null`() {
         val details = createDetails(linkHomepage = null)
         assertNull(details.getHomepageLink())
+    }
+
+    @Test
+    fun `github project issues and wiki links use github paths`() {
+        val details = createDetails(ownerLogin = "Kotlin", repoName = "dokka", hasIssues = true, hasWiki = true)
+        assertEquals("https://github.com/Kotlin/dokka/issues", details.getIssuesLink())
+        assertEquals("https://github.com/Kotlin/dokka/wiki", details.getWikiLink())
+    }
+
+    // --- GitLab ---
+
+    @Test
+    fun `gitlab project links use gitlab hosts and paths`() {
+        val details = createDetails(
+            ownerLogin = "group",
+            repoName = "project",
+            hasGhPages = true,
+            hasIssues = true,
+            hasWiki = true,
+            provider = ScmProvider.GITLAB,
+        )
+        assertEquals("https://gitlab.com/group/project", details.getGitHubRepositoryLink())
+        assertEquals("https://group.gitlab.io/project", details.getGitHubPagesLink())
+        assertEquals("https://gitlab.com/group/project/-/work_items", details.getIssuesLink())
+        assertEquals("https://gitlab.com/group/project/-/wikis/home", details.getWikiLink())
     }
 
     // --- AndroidX ---

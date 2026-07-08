@@ -4,7 +4,7 @@
 import "github-markdown-css/github-markdown-light.css";
 import styles from "./styles.module.css"
 
-import {getPackageCoordinates, PackageOverview, ProjectDetails} from "@/app/types";
+import {getPackageCoordinates, getProjectLink, PackageOverview, ProjectDetails} from "@/app/types";
 import {ProjectBreadcrumb} from "@/app/ui/breadcrumb";
 import cn from "classnames";
 import {ReactNode, useEffect, useState} from "react";
@@ -30,7 +30,7 @@ const CREATE_ISSUE_URL = 'https://github.com/JetBrains/klibs-io-issue-management
 
 function buildSuggestEditUrl(projectOverview: ProjectDetails): string {
     const params = new URLSearchParams();
-    params.append('url', `https://klibs.io/project/${projectOverview.ownerLogin}/${projectOverview.name}`);
+    params.append('url', `https://klibs.io${getProjectLink(projectOverview)}`);
     params.append('title', `[Edit project's metadata]: ${projectOverview.name}`);
     params.append('labels', 'enhancement');
     params.append('template', 'suggest_an_edit.yml');

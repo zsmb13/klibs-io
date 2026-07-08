@@ -1,5 +1,6 @@
 package io.klibs.core.project
 
+import io.klibs.core.owner.ScmProvider
 import io.klibs.core.pckg.service.PackageService
 import io.klibs.core.project.enums.TagOrigin
 import io.klibs.core.project.repository.AllowedProjectTagsRepository
@@ -15,6 +16,7 @@ import org.junit.jupiter.api.Test
 import org.mockito.kotlin.*
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 
 class ProjectServiceTest {
 
@@ -114,6 +116,40 @@ class ProjectServiceTest {
         }
         assertEquals("Invalid tags were provided. After normalization they are: invalid-tag", exception.message)
         verify(projectTagRepository, never()).deleteByProjectIdAndOrigin(any(), any())
+    }
+
+    @Test
+    fun `getLatestProjectPackages uses provider scoped lookup`() {
+        whenever(projectRepository.findByNameAndOwnerLogin(ScmProvider.GITLAB, "test-project", "test-owner"))
+            .thenReturn(project)
+        whenever(project.idNotNull).thenReturn(42)
+
+        uut.getLatestProjectPackages(
+            ownerLogin = "test-owner",
+            projectName = "test-project",
+            provider = ScmProvider.GITLAB,
+        )
+
+        verify(projectRepository).findByNameAndOwnerLogin(ScmProvider.GITLAB, "test-project", "test-owner")
+        verify(packageService).getLatestPackagesByProjectId(42)
+        verify(projectRepository, never()).findByNameAndOwnerLogin("test-project", "test-owner")
+    }
+
+    @Test
+    fun `getProjectReadmeMd returns null when provider scoped project lookup misses`() {
+        whenever(projectRepository.findByNameAndOwnerLogin(ScmProvider.GITLAB, "test-project", "test-owner"))
+            .thenReturn(null)
+
+        val result = uut.getProjectReadmeMd(
+            ownerLogin = "test-owner",
+            projectName = "test-project",
+            provider = ScmProvider.GITLAB,
+        )
+
+        assertNull(result)
+        verify(projectRepository).findByNameAndOwnerLogin(ScmProvider.GITLAB, "test-project", "test-owner")
+        verify(projectRepository, never()).findByNameAndOwnerLogin("test-project", "test-owner")
+        verifyNoInteractions(readmeService)
     }
 
 }

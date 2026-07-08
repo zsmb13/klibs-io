@@ -16,6 +16,13 @@ data class ProjectDetailsDTO(
     val id: Int,
 
     @Schema(
+        description = "SCM provider hosting the project",
+        example = "github",
+        allowableValues = ["github", "gitlab"]
+    )
+    val provider: String,
+
+    @Schema(
         description = "Owner's type. Author means an individual contributor (personal profile).",
         example = "organization",
         allowableValues = ["organization", "author"]

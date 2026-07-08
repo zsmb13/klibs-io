@@ -1,7 +1,7 @@
 package io.klibs.app.indexing
 
 import io.klibs.app.indexing.discoverer.PackageDiscoverer
-import io.klibs.app.util.normalizeGitHubLink
+import io.klibs.app.util.normalizeScmLink
 import io.klibs.app.util.toIndexRequest
 import io.klibs.core.pckg.dto.PackageDTO
 import io.klibs.core.pckg.entity.IndexingRequestEntity
@@ -157,11 +157,11 @@ class PackageIndexingService(
             logger.trace("Set releasedAt for {}", mavenArtifact)
         }
 
-        logger.trace("Indexing GitHub info of {}", mavenArtifact)
-        val gitHubRepoEntity = indexGitHubInfoIfPresent(pom)
+        logger.trace("Indexing SCM info of {}", mavenArtifact)
+        val scmRepoEntity = indexScmInfoIfPresent(pom)
 
         logger.trace("Upserting a project for {}", mavenArtifact)
-        val project = gitHubRepoEntity?.let {
+        val project = scmRepoEntity?.let {
             projectIndexingService.save(
                 mavenArtifact = mavenArtifact,
                 scmRepositoryEntity = it
@@ -203,10 +203,10 @@ class PackageIndexingService(
         )
     }
 
-    private fun indexGitHubInfoIfPresent(pom: MavenPom): ScmRepositoryEntity? {
-        // TODO an older version might not have the GitHub link set, but a newer one might have it. add a check
-        val (ownerLogin, name) = pomIndexingService.extractGitHubRepoInfo(pom) ?: return null
-        return gitHubIndexingService.indexRepository(ownerLogin, name)
+    private fun indexScmInfoIfPresent(pom: MavenPom): ScmRepositoryEntity? {
+        // TODO an older version might not have the SCM link set, but a newer one might have it. add a check
+        val scmLink = pomIndexingService.extractScmRepoInfo(pom) ?: return null
+        return gitHubIndexingService.indexRepository(scmLink.provider, scmLink.owner, scmLink.repo)
     }
 
     private fun constructPackage(
@@ -227,8 +227,8 @@ class PackageIndexingService(
                 "releasedAt is null for $mavenArtifact"
             },
             description = description,
-            url = pom.url?.let { normalizeGitHubLink(it) },
-            scmUrl = pom.scm?.url?.let { normalizeGitHubLink(it) },
+            url = pom.url?.let { normalizeScmLink(it) },
+            scmUrl = pom.scm?.url?.let { normalizeScmLink(it) },
             buildTool = toolingMetadata.buildSystem,
             buildToolVersion = toolingMetadata.buildSystemVersion,
             kotlinVersion = toolingMetadata.kotlinVersion,

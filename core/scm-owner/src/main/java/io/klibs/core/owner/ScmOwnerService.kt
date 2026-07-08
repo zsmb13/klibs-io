@@ -8,8 +8,8 @@ class ScmOwnerService(
     private val scmOwnerRepository: ScmOwnerRepository,
 ) {
     @Transactional(readOnly = true)
-    fun getOwner(login: String): ScmOwner? {
-        return scmOwnerRepository.findByLogin(login)?.toModel()
+    fun getOwner(login: String, provider: ScmProvider = ScmProvider.GITHUB): ScmOwner? {
+        return scmOwnerRepository.findByLogin(provider, login)?.toModel()
     }
 }
 

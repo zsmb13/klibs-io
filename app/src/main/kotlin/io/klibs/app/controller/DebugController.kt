@@ -10,8 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping
 @Controller
 @ConditionalOnProperty("klibs.debug", havingValue = "true")
 @Profile("!prod")
-class DebugController(
-) {
+class DebugController {
     @GetMapping("/")
     fun index() = "redirect:/api-docs/swagger-ui.html"
 }

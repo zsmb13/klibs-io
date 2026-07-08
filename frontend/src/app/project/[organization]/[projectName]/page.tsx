@@ -1,16 +1,22 @@
 import ProjectPageContent from './project-page-content'
 import {getProjectDetails, getProjectPackages, getProjectReadme, NotFoundException} from "@/app/api";
 import {notFound} from "next/navigation";
-import {getPlatformName, sortedPlatforms} from "@/app/types";
+import {getPlatformName, ScmProvider, sortedPlatforms} from "@/app/types";
 
 type MetadataParamsProps = {
     organization: string;
     projectName: string;
 };
 
-export async function generateMetadata({ params }: { params: MetadataParamsProps }) {
+type SearchParamsProps = {
+    provider?: ScmProvider;
+};
 
-    const projectDetails = await getProjectDetails(params?.organization, params?.projectName);
+export async function generateMetadata(
+    { params, searchParams }: { params: MetadataParamsProps, searchParams: SearchParamsProps }
+) {
+
+    const projectDetails = await getProjectDetails(params?.organization, params?.projectName, searchParams.provider);
 
     if (projectDetails instanceof NotFoundException) {
         return notFound()
@@ -40,16 +46,18 @@ export async function generateMetadata({ params }: { params: MetadataParamsProps
     };
 }
 
-export default async function Page({ params }: { params: MetadataParamsProps }) {
-    const projectDetails = await getProjectDetails(params.organization, params.projectName);
+export default async function Page(
+    { params, searchParams }: { params: MetadataParamsProps, searchParams: SearchParamsProps }
+) {
+    const projectDetails = await getProjectDetails(params.organization, params.projectName, searchParams.provider);
 
     if (projectDetails instanceof NotFoundException) {
         return notFound();
     }
 
     const [projectPackages, projectReadme] = await Promise.all([
-        getProjectPackages(params.organization, params.projectName),
-        getProjectReadme(params.organization, params.projectName),
+        getProjectPackages(params.organization, params.projectName, searchParams.provider),
+        getProjectReadme(params.organization, params.projectName, searchParams.provider),
     ]);
 
     return (
