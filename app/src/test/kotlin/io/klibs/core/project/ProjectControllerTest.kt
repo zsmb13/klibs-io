@@ -63,6 +63,7 @@ class ProjectControllerTest : BaseUnitWithDbLayerTest() {
         mockMvc.get("/project/Kotlin/kotlinx-atomicfu/details")
             .andExpect {
                 status { isOk() }
+                jsonPath("$.provider") { value("github") }
                 jsonPath("$.name") { value("kotlinx-atomicfu") }
                 jsonPath("$.ownerLogin") { value("Kotlin") }
             }

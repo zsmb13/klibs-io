@@ -1,3 +1,4 @@
+import {cache} from "react";
 import {
     CategoriesResponse,
     PackageDetails,
@@ -5,17 +6,18 @@ import {
     PackageSearchResults,
     ProjectDetails,
     ProjectSearchResults,
+    ScmProvider,
     SearchParams,
     TagsStats
 } from "@/app/types";
 
-export const getProjectById = async(id: number) => {
+export const getProjectById = cache(async(id: number) => {
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/project/${id}/details`, {
         next: { revalidate: 600 }
     });
 
     return await res.json() as ProjectDetails;
-}
+})
 
 export class NotFoundException {
     public res: Response;
@@ -27,10 +29,20 @@ export class NotFoundException {
 
 export type ProjectDetailsResp = ProjectDetails | NotFoundException;
 
-export const getProjectDetails = async(ownerLogin: string, projectName: string): Promise<ProjectDetailsResp> => {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/project/${ownerLogin}/${projectName}/details`, {
+const withProvider = (provider?: ScmProvider) =>
+    provider && provider !== 'github' ? `?provider=${provider}` : '';
+
+export const getProjectDetails = async(
+    ownerLogin: string,
+    projectName: string,
+    provider?: ScmProvider,
+): Promise<ProjectDetailsResp> => {
+    const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/project/${ownerLogin}/${projectName}/details${withProvider(provider)}`,
+        {
         next: { revalidate: 600 }
-    });
+        }
+    );
     if (!res.ok) {
         if (res.status === 404) return new NotFoundException(res);
     }
@@ -38,16 +50,20 @@ export const getProjectDetails = async(ownerLogin: string, projectName: string):
     return await res.json() as ProjectDetails;
 }
 
-export const getProjectPackages = async(ownerLogin: string, projectName: string) => {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/project/${ownerLogin}/${projectName}/packages`, {
+export const getProjectPackages = async(ownerLogin: string, projectName: string, provider?: ScmProvider) => {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/project/${ownerLogin}/${projectName}/packages${withProvider(provider)}`, {
         next: { revalidate: 600 }
     });
 
     return await res.json() as PackageOverview[];
 }
 
-export const getProjectReadme = async(ownerLogin: string, projectName: string): Promise<string> => {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/project/${ownerLogin}/${projectName}/readme/markdown`, {
+export const getProjectReadme = async(
+    ownerLogin: string,
+    projectName: string,
+    provider?: ScmProvider,
+): Promise<string> => {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/project/${ownerLogin}/${projectName}/readme/markdown${withProvider(provider)}`, {
         next: { revalidate: 86400 }
     });
 
@@ -57,13 +73,13 @@ export const getProjectReadme = async(ownerLogin: string, projectName: string): 
     return text.toString();
 }
 
-export const getPackageDetails = async(groupId: string, artifactId: string) => {
+export const getPackageDetails = cache(async(groupId: string, artifactId: string) => {
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/package/${groupId}/${artifactId}/details`, {
         next: { revalidate: 600 }
     });
 
     return await res.json() as PackageDetails;
-}
+})
 
 export const getPackageVersionDetails = async(groupId: string, artifactId: string, version: string) => {
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/package/${groupId}/${artifactId}/${version}/details`, {
@@ -89,8 +105,8 @@ export const getGroupArtifacts = async(groupId: string) => {
     return await res.json() as PackageOverview[];
 }
 
-export const getOwnerDetails = async<T>(login: string) => {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/owner/${login}/details`, {
+export const getOwnerDetails = async<T>(login: string, provider?: ScmProvider) => {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/owner/${login}/details${withProvider(provider)}`, {
         next: { revalidate: 600 }
     });
 

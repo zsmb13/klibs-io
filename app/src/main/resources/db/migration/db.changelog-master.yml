@@ -173,4 +173,10 @@ databaseChangeLog:
       file: db/migration/2026-Q2/2026-06-05_package_index_add_latest_stable_version.yml
   - include:
       file: db/migration/2026-Q2/2026-06-12_package_index_add_dependent_count.yml
+  - include:
+      file: db/migration/2026-Q3/2026-07-03_add_provider_to_scm.yml
+  - include:
+      file: db/migration/2026-Q3/2026-07-07_add_provider_to_search_indexes.yml
+  - include:
+      file: db/migration/2026-Q3/2026-07-09_add_package_gav_unique_constraint.yml
 

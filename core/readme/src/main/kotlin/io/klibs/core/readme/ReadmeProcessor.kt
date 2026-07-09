@@ -1,5 +1,7 @@
 package io.klibs.core.readme
 
+import io.klibs.core.owner.ScmProvider
+
 /**
  * This is the main interface for all beans, that are connected with readme post-processing.
  * It is expected that each readme goes through the chain of these implementations,
@@ -15,13 +17,15 @@ interface ReadmeProcessor {
      * @param readmeOwner the owner of the repository containing the README
      * @param readmeRepositoryName the name of the repository containing the README
      * @param repositoryDefaultBranch the default branch of the repository
+     * @param provider the SCM provider hosting the repository (drives link base URLs)
      * @return the processed README content
      */
     fun process(
         readmeContent: String,
         readmeOwner: String,
         readmeRepositoryName: String,
-        repositoryDefaultBranch: String
+        repositoryDefaultBranch: String,
+        provider: ScmProvider,
     ): String
 
 

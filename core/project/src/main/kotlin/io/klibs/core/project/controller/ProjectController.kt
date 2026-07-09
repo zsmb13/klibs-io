@@ -1,5 +1,6 @@
 package io.klibs.core.project.controller
 
+import io.klibs.core.owner.ScmProvider
 import io.klibs.core.pckg.api.PackageOverviewResponse
 import io.klibs.core.pckg.controller.toDTO
 import io.klibs.core.project.ProjectDetails
@@ -11,6 +12,7 @@ import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 
@@ -35,11 +37,19 @@ class ProjectController(
             description = "Name of the project (same as the scm/github repo name)",
             example = "kotlinx.coroutines"
         )
-        projectName: String
+        projectName: String,
+
+        @RequestParam(name = "provider", defaultValue = "github")
+        @Parameter(
+            description = "SCM provider hosting the project",
+            example = "github"
+        )
+        provider: String,
     ): ResponseEntity<ProjectDetailsDTO> {
         val projectDetails = projectService.getProjectDetailsByName(
             ownerLogin = ownerLogin,
-            projectName = projectName
+            projectName = projectName,
+            provider = ScmProvider.findBySerializableName(provider),
         ) ?: return ResponseEntity.notFound().build()
 
         return ResponseEntity.ok(projectDetails.toDTO())
@@ -73,11 +83,19 @@ class ProjectController(
             description = "Name of the project (same as the scm/github repo name)",
             example = "kotlinx.coroutines"
         )
-        projectName: String
+        projectName: String,
+
+        @RequestParam(name = "provider", defaultValue = "github")
+        @Parameter(
+            description = "SCM provider hosting the project",
+            example = "github"
+        )
+        provider: String,
     ): List<PackageOverviewResponse> {
         return projectService.getLatestProjectPackages(
             ownerLogin = ownerLogin,
-            projectName = projectName
+            projectName = projectName,
+            provider = ScmProvider.findBySerializableName(provider),
         ).map { it.toDTO() }
     }
 
@@ -96,9 +114,20 @@ class ProjectController(
             description = "Name of the project (same as the scm/github repo name)",
             example = "kotlinx.coroutines"
         )
-        projectName: String
+        projectName: String,
+
+        @RequestParam(name = "provider", defaultValue = "github")
+        @Parameter(
+            description = "SCM provider hosting the project",
+            example = "github"
+        )
+        provider: String,
     ): String? {
-        return projectService.getProjectReadmeMd(ownerLogin, projectName)
+        return projectService.getProjectReadmeMd(
+            ownerLogin = ownerLogin,
+            projectName = projectName,
+            provider = ScmProvider.findBySerializableName(provider),
+        )
     }
 
     @Operation(summary = "Get a project's README in HTML format. Produced from Markdown via GitHub's API")
@@ -116,9 +145,20 @@ class ProjectController(
             description = "Name of the project (same as the scm/github repo name)",
             example = "kotlinx.coroutines"
         )
-        projectName: String
+        projectName: String,
+
+        @RequestParam(name = "provider", defaultValue = "github")
+        @Parameter(
+            description = "SCM provider hosting the project",
+            example = "github"
+        )
+        provider: String,
     ): String? {
-        return projectService.getProjectReadmeHtml(ownerLogin, projectName)
+        return projectService.getProjectReadmeHtml(
+            ownerLogin = ownerLogin,
+            projectName = projectName,
+            provider = ScmProvider.findBySerializableName(provider),
+        )
     }
 
 }
@@ -127,6 +167,7 @@ class ProjectController(
 private fun ProjectDetails.toDTO(): ProjectDetailsDTO {
     return ProjectDetailsDTO(
         id = this.id,
+        provider = this.provider.serializableName,
         ownerType = this.ownerType.serializableName,
         ownerLogin = this.ownerLogin,
         name = this.name,

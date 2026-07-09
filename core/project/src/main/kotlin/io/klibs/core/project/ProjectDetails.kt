@@ -1,12 +1,15 @@
 package io.klibs.core.project
 
 import io.klibs.core.owner.ScmOwnerType
+import io.klibs.core.owner.ScmProvider
 import io.klibs.core.pckg.model.PackagePlatform
 import io.klibs.core.project.enums.MarkerType
 import java.time.Instant
 
 data class ProjectDetails(
     val id: Int,
+
+    val provider: ScmProvider = ScmProvider.GITHUB,
 
     val ownerType: ScmOwnerType,
     val ownerLogin: String,
@@ -53,14 +56,14 @@ data class ProjectDetails(
 
             "https://github.com/$ANDROIDX_OWNER/$ANDROIDX_OWNER/tree/androidx-main/$folderName"
         } else {
-            "https://github.com/${this.ownerLogin}/${this.repoName}"
+            provider.repositoryUrl(this.ownerLogin, this.repoName)
         }
     }
 
     fun getGitHubPagesLink(): String? {
         if (isAndroidx) return null
         return when {
-            this.hasGhPages -> "https://${this.ownerLogin}.github.io/${this.repoName}"
+            this.hasGhPages -> provider.pagesUrl(this.ownerLogin, this.repoName)
             else -> null
         }
     }
@@ -74,14 +77,14 @@ data class ProjectDetails(
 
     fun getIssuesLink(): String? {
         return when {
-            this.hasIssues -> "https://github.com/${this.ownerLogin}/${this.repoName}/issues"
+            this.hasIssues -> provider.issuesUrl(this.ownerLogin, this.repoName)
             else -> null
         }
     }
 
     fun getWikiLink(): String? {
         return when {
-            this.hasWiki -> "https://github.com/${this.ownerLogin}/${this.repoName}/wiki"
+            this.hasWiki -> provider.wikiUrl(this.ownerLogin, this.repoName)
             else -> null
         }
     }

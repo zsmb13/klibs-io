@@ -3,6 +3,7 @@ package io.klibs.core.readme.service
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.slf4j.LoggerFactory
+import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Service
 
 /**
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Service
  */
 @Service
 class GithubLfsDetector(
+    @Qualifier("okHttpClient")
     private val okHttpClient: OkHttpClient
 ) {
 

@@ -11,7 +11,7 @@ import io.klibs.core.readme.ReadmeContentBuilder
 import io.klibs.core.scm.repository.ScmRepositoryEntity
 import io.klibs.core.scm.repository.ScmRepositoryRepository
 import io.klibs.core.readme.service.ReadmeService
-import io.klibs.integration.github.GitHubIntegration
+import io.klibs.integration.scm.ScmIntegrations
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.argumentCaptor
@@ -31,7 +31,7 @@ class ProjectIndexingServiceAddAiTagsTest {
     private val scmOwnerRepository: io.klibs.core.owner.ScmOwnerRepository = mock()
     private val tagsGenerator: TagsGenerationService = mock()
     private val projectTagRepository: ProjectTagRepository = mock()
-    private val gitHubIntegration: GitHubIntegration = mock()
+    private val scmIntegrations: ScmIntegrations = mock()
     private val readmeContentBuilder: ReadmeContentBuilder = mock()
     private val descriptionBackoffProvider: BackoffProvider = BackoffProvider("descriptionBackoff", mock())
     private val tagsBackoffProvider: BackoffProvider = BackoffProvider("descriptionBackoff", mock())
@@ -44,7 +44,7 @@ class ProjectIndexingServiceAddAiTagsTest {
         scmOwnerRepository = scmOwnerRepository,
         tagsGenerationService = tagsGenerator,
         projectTagRepository = projectTagRepository,
-        gitHubIntegration = gitHubIntegration,
+        scmIntegrations = scmIntegrations,
         readmeContentBuilder = readmeContentBuilder,
         descriptionBackoffProvider = descriptionBackoffProvider,
         tagsBackoffProvider = tagsBackoffProvider,

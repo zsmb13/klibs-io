@@ -13,16 +13,19 @@ import io.klibs.core.readme.repository.ReadmeMetadataRepository
 import io.klibs.core.scm.repository.ScmRepositoryEntity
 import io.klibs.core.scm.repository.ScmRepositoryRepository
 import io.klibs.core.readme.service.ReadmeService
-import io.klibs.integration.github.GitHubIntegration
-import io.klibs.integration.github.model.GitHubRepository
-import io.klibs.integration.github.model.ReadmeFetchResult
+import io.klibs.core.owner.ScmProvider
+import io.klibs.integration.scm.ScmIntegration
+import io.klibs.integration.scm.ScmIntegrations
+import io.klibs.integration.scm.model.ScmReadmeFetchResult
+import io.klibs.integration.scm.model.ScmRepository
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.*
 import java.time.Instant
 
 class GitHubIndexingServiceTopicsTest {
 
-    private val gitHubIntegration: GitHubIntegration = mock()
+    private val scmIntegration: ScmIntegration = mock { on { provider } doReturn ScmProvider.GITHUB }
+    private val scmIntegrations = ScmIntegrations(listOf(scmIntegration))
     private val scmRepositoryRepository: ScmRepositoryRepository = mock()
     private val scmOwnerRepository: io.klibs.core.owner.ScmOwnerRepository = mock()
     private val readmeMetadataRepository: ReadmeMetadataRepository = mock()
@@ -36,7 +39,7 @@ class GitHubIndexingServiceTopicsTest {
     private val readmeReprocessPeriodDays: Long = 7
 
     private fun uut() = GitHubIndexingService(
-        gitHubIntegration = gitHubIntegration,
+        scmIntegrations = scmIntegrations,
         scmRepositoryRepository = scmRepositoryRepository,
         scmOwnerRepository = scmOwnerRepository,
         readmeMetadataRepository = readmeMetadataRepository,
@@ -78,7 +81,7 @@ class GitHubIndexingServiceTopicsTest {
             updatedAtTs = Instant.now().minusSeconds(300),
         )
 
-        val ghRepo = GitHubRepository(
+        val ghRepo = ScmRepository(
             nativeId = ghNativeId,
             name = repoName,
             createdAt = Instant.now().minusSeconds(7200),
@@ -86,7 +89,7 @@ class GitHubIndexingServiceTopicsTest {
             defaultBranch = "main",
             owner = ownerLogin,
             homepage = null,
-            hasGhPages = false,
+            hasPages = false,
             hasIssues = true,
             hasWiki = false,
             stars = 42,
@@ -108,19 +111,19 @@ class GitHubIndexingServiceTopicsTest {
         // Topics with mixed case, blanks, and duplicates
         val topicsFromGh = listOf("Kotlin", "kotlin", "  SPRING  ", "", "Web", "compose UI", "flow")
 
-        whenever(gitHubIntegration.getRepository(ghNativeId)).thenReturn(ghRepo)
-        whenever(gitHubIntegration.getLicense(ghNativeId)).thenReturn(null)
-        whenever(gitHubIntegration.getReadmeWithModifiedSinceCheck(eq(ghNativeId), any()))
-            .thenReturn(ReadmeFetchResult.NotFound)
+        whenever(scmIntegration.getRepository(ghNativeId)).thenReturn(ghRepo)
+        whenever(scmIntegration.getLicense(ghNativeId)).thenReturn(null)
+        whenever(scmIntegration.getReadmeWithModifiedSinceCheck(eq(ghNativeId), any()))
+            .thenReturn(ScmReadmeFetchResult.NotFound)
 
-        whenever(scmRepositoryRepository.findByName(ownerLogin, repoName)).thenReturn(existingRepo)
+        whenever(scmRepositoryRepository.findByName(ScmProvider.GITHUB, ownerLogin, repoName)).thenReturn(existingRepo)
         whenever(scmRepositoryRepository.update(any())).thenAnswer { invocation ->
             val arg = invocation.getArgument<ScmRepositoryEntity>(0)
             arg.copy(id = repoId)
         }
 
         whenever(projectRepository.findByNameAndScmRepoId(any(), eq(repoId))).thenReturn(project)
-        whenever(gitHubIntegration.getRepositoryTopics(ghNativeId)).thenReturn(topicsFromGh)
+        whenever(scmIntegration.getRepositoryTopics(ghNativeId)).thenReturn(topicsFromGh)
         whenever(projectTagRepository.findAllByProjectIdAndOrigin(project.idNotNull, TagOrigin.GITHUB)).thenReturn(emptyList())
 
         whenever(allowedProjectTagsRepository.existsById(any<String>())).thenReturn(false)
@@ -132,6 +135,6 @@ class GitHubIndexingServiceTopicsTest {
 
         uut().updateRepo(existingRepo)
 
-        verify(projectService).updateProjectTags(existingRepo.name, existingRepo.ownerLogin, topicsFromGh, TagOrigin.GITHUB)
+        verify(projectService).updateProjectTags(existingRepo.name, existingRepo.ownerLogin, topicsFromGh, TagOrigin.GITHUB, ScmProvider.GITHUB)
     }
 }

@@ -1,5 +1,6 @@
 package io.klibs.core.readme.impl
 
+import io.klibs.core.owner.ScmProvider
 import io.klibs.core.readme.ReadmeType
 import io.klibs.core.readme.service.GithubLfsDetector
 import org.springframework.stereotype.Service
@@ -17,15 +18,17 @@ class LinksMarkdownReadmeProcessor(
         readmeContent: String,
         readmeOwner: String,
         readmeRepositoryName: String,
-        repositoryDefaultBranch: String
+        repositoryDefaultBranch: String,
+        provider: ScmProvider
     ): String {
-        val repositoryBaseUrl = repositoryBaseUrl(readmeOwner, readmeRepositoryName, repositoryDefaultBranch)
-        val repositoryRawUrl = repositoryRawUrl(readmeOwner, readmeRepositoryName, repositoryDefaultBranch)
+        val repositoryBaseUrl = provider.blobBaseUrl(readmeOwner, readmeRepositoryName, repositoryDefaultBranch)
+        val repositoryRawUrl = provider.rawContentBaseUrl(readmeOwner, readmeRepositoryName, repositoryDefaultBranch)
         return super.process(
-            replaceRelativeMarkdownLinks(readmeContent, repositoryRawUrl, repositoryBaseUrl),
+            replaceRelativeMarkdownLinks(readmeContent, repositoryRawUrl, repositoryBaseUrl, provider),
             readmeOwner,
             readmeRepositoryName,
-            repositoryDefaultBranch
+            repositoryDefaultBranch,
+            provider
         )
     }
 
@@ -33,33 +36,18 @@ class LinksMarkdownReadmeProcessor(
         return type == ReadmeType.MARKDOWN
     }
 
-    private fun repositoryBaseUrl(
-        readmeOwner: String,
-        readmeRepositoryName: String,
-        repositoryDefaultBranch: String
-    ): String {
-        return "$GITHUB_URL/${readmeOwner}/${readmeRepositoryName}/blob/${repositoryDefaultBranch}"
-    }
-
-    private fun repositoryRawUrl(
-        readmeOwner: String,
-        readmeRepositoryName: String,
-        repositoryDefaultBranch: String
-    ): String {
-        return "$GITHUB_RAW_CONTENT_BASE_URL/$readmeOwner/$readmeRepositoryName/${repositoryDefaultBranch}"
-    }
-
     private fun replaceRelativeMarkdownLinks(
         readmeContent: String,
         repoUrlForRawContent: String,
-        repoUrl: String
+        repoUrl: String,
+        provider: ScmProvider
     ): String {
         return markdownInternalLinkPattern.replace(readmeContent) { matchResult ->
             val prefix = matchResult.groupValues[1] // e.g., "![Quick start](" or "[Quick start]("
             val relativePath = matchResult.groupValues[2] // e.g., "docs/readme.md"
 
             if (relativePath.isImageFile()) {
-                "$prefix${resolveLfsUrl("$repoUrlForRawContent/$relativePath")})"
+                "$prefix${resolveLfsUrl(provider, "$repoUrlForRawContent/$relativePath")})"
             } else {
                 "$prefix$repoUrl/$relativePath)"
             }

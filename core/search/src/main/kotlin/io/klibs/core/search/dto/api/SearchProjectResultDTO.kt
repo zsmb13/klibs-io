@@ -15,6 +15,13 @@ data class SearchProjectResultDTO(
     val id: Int,
 
     @Schema(
+        description = "SCM provider hosting the project",
+        example = "github",
+        allowableValues = ["github", "gitlab"]
+    )
+    val provider: String,
+
+    @Schema(
         description = "Name of the project. Unique only on combination with owner's login",
         example = "kstatemachine"
     )
@@ -104,9 +111,10 @@ data class SearchProjectResultDTO(
 fun SearchProjectResult.toDTO(): SearchProjectResultDTO {
     return SearchProjectResultDTO(
         id = this.id,
+        provider = this.provider.serializableName,
         name = this.name,
         description = this.description,
-        scmLink = "https://github.com/${this.ownerLogin}/${this.repoName}",
+        scmLink = this.provider.repositoryUrl(this.ownerLogin, this.repoName),
         scmStars = this.vcsStars,
         ownerType = this.ownerType.serializableName,
         ownerLogin = this.ownerLogin,

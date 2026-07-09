@@ -1,5 +1,6 @@
 package io.klibs.core.project.repository
 
+import io.klibs.core.owner.ScmProvider
 import io.klibs.core.pckg.model.PackagePlatform
 import io.klibs.core.project.ProjectEntity
 import java.time.Instant
@@ -25,6 +26,9 @@ interface ProjectRepository {
     fun findByNameAndScmRepoId(name: String, scmRepoId: Int): ProjectEntity?
 
     fun findByNameAndOwnerLogin(name: String, ownerLogin: String): ProjectEntity?
+
+    /** Provider-scoped lookup; use during indexing since owner logins can collide across providers. */
+    fun findByNameAndOwnerLogin(provider: ScmProvider, name: String, ownerLogin: String): ProjectEntity?
 
     fun findManyByProjectNameAndOwnerLogin(pairs: List<Pair<String, String>>): List<ProjectEntity>
 

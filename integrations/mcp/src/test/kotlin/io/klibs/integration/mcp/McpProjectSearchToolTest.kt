@@ -1,6 +1,7 @@
 package io.klibs.integration.mcp
 
 import io.klibs.core.owner.ScmOwnerType
+import io.klibs.core.owner.ScmProvider
 import io.klibs.core.pckg.model.PackageOverview
 import io.klibs.core.pckg.model.PackagePlatform
 import io.klibs.core.pckg.model.PackageTarget
@@ -88,6 +89,7 @@ class McpProjectSearchToolTest {
         id = 1,
         name = "kstatemachine",
         repoName = "kstatemachine",
+        provider = ScmProvider.GITHUB,
         description = "Test project",
         vcsStars = 100,
         ownerType = ScmOwnerType.ORGANIZATION,

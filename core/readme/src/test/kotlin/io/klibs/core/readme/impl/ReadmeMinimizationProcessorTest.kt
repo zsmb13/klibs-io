@@ -1,10 +1,12 @@
 package io.klibs.core.readme.impl
 
+import io.klibs.core.owner.ScmProvider
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Assertions.*
 
 class ReadmeMinimizationProcessorTest {
     private val readmeMinimizationProcessor = ReadmeMinimizationProcessor()
+    private val scmProvider = ScmProvider.GITHUB
 
     @Test
     fun checkMinimisation() {
@@ -113,7 +115,7 @@ class ReadmeMinimizationProcessorTest {
             Here we exceed 1000 symbols.
             """.trimIndent()
 
-        val process = readmeMinimizationProcessor.process(markdownContentWithAllConstructs, "", "", "")
+        val process = readmeMinimizationProcessor.process(markdownContentWithAllConstructs, "", "", "", scmProvider)
         assertEquals(
             "Markdown Example Headers H1 Header H2 Header H3 Header H4 Header H5 Header H6 Header Emphasis Italic text or Italic text Bold text or Bold text Bold and Italic text Strikethrough Lists Unordered List Item 1 Item 2 Subitem 2.1 Subitem 2.2 Item 3 Ordered List First item Second item Subitem 2.1 Subitem 2.2 Third item Links OpenAI Auto Link Images Code Inline Code Use console.log Hello, world ; for logging. Code Block Blockquotes This is a blockquote. This is another line of the blockquote. Tables Column 1 Column 2 Column 3 Data 1 Data 2 Data 3 Data 4 Data 5 Data 6 Horizontal Rule Task Lists Task 1 Task 2 Task 3 Footnotes This is an example of a footnote reference ^1 . ^1 This is the footnote explanation. HTML inside Markdown Very long text to exceed the maximum length of the minimized text. John Wick, the man of focus, commitment, and pure will, stands as the epitome of resilience. His story begins with tragedy—a world filled with loss as he attempts to move on from his past. Here we exce",
             process
@@ -127,7 +129,7 @@ class ReadmeMinimizationProcessorTest {
             It should remain unchanged.
         """.trimIndent()
 
-        val result = readmeMinimizationProcessor.process(markdown, "owner", "repo", "main")
+        val result = readmeMinimizationProcessor.process(markdown, "owner", "repo", "main", scmProvider)
         assertEquals("This is a simple text. It should remain unchanged.", result)
     }
 
@@ -138,7 +140,7 @@ class ReadmeMinimizationProcessorTest {
             Another [important link](https://test.com) here.
         """.trimIndent()
 
-        val result = readmeMinimizationProcessor.process(markdown, "owner", "repo", "main")
+        val result = readmeMinimizationProcessor.process(markdown, "owner", "repo", "main", scmProvider)
         assertEquals("This is a link title in text. Another important link here.", result)
     }
 
@@ -152,7 +154,7 @@ class ReadmeMinimizationProcessorTest {
             More text in a separate paragraph.
         """.trimIndent()
 
-        val result = readmeMinimizationProcessor.process(markdown, "owner", "repo", "main")
+        val result = readmeMinimizationProcessor.process(markdown, "owner", "repo", "main", scmProvider)
         assertEquals("Some text without image. Here is some text with embedded image. More text in a separate paragraph.", result)
     }
 
@@ -168,7 +170,7 @@ class ReadmeMinimizationProcessorTest {
             More text here.
         """.trimIndent()
 
-        val result = readmeMinimizationProcessor.process(markdown, "owner", "repo", "main")
+        val result = readmeMinimizationProcessor.process(markdown, "owner", "repo", "main", scmProvider)
         assertEquals("Here is some text. More text here.", result)
     }
 
@@ -194,7 +196,7 @@ class ReadmeMinimizationProcessorTest {
             Final paragraph with [another link](https://test.com).
         """.trimIndent()
 
-        val result = readmeMinimizationProcessor.process(markdown, "owner", "repo", "main")
+        val result = readmeMinimizationProcessor.process(markdown, "owner", "repo", "main", scmProvider)
         val expected = "Project Title This is a description with a link and some bold text. Features Feature 1 Feature 2 Here s an image Final paragraph with another link ."
         assertEquals(expected, result)
     }

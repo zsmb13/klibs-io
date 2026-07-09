@@ -15,8 +15,8 @@ import io.klibs.core.readme.GitHubIndexingReadmeContent
 import io.klibs.core.readme.ReadmeContentBuilder
 import io.klibs.core.readme.service.ReadmeService
 import io.klibs.integration.ai.ProjectDescriptionGenerator
-import io.klibs.integration.github.GitHubIntegration
-import io.klibs.integration.github.model.ReadmeFetchResult
+import io.klibs.integration.scm.ScmIntegrations
+import io.klibs.integration.scm.model.ScmReadmeFetchResult
 import io.klibs.integration.maven.MavenArtifact
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Qualifier
@@ -37,7 +37,7 @@ class ProjectIndexingService(
 
     private val tagsGenerationService: TagsGenerationService,
     private val projectTagRepository: ProjectTagRepository,
-    private val gitHubIntegration: GitHubIntegration,
+    private val scmIntegrations: ScmIntegrations,
     private val readmeContentBuilder: ReadmeContentBuilder,
     @Qualifier("aiDescriptionBackoffProvider")
     private val descriptionBackoffProvider: BackoffProvider,
@@ -245,18 +245,20 @@ class ProjectIndexingService(
     }
 
     private fun fetchReadmeContent(scmRepositoryEntity: ScmRepositoryEntity): GitHubIndexingReadmeContent? {
-        return when (val result = gitHubIntegration.getReadmeWithModifiedSinceCheck(
+        val scm = scmIntegrations.get(scmRepositoryEntity.provider)
+        return when (val result = scm.getReadmeWithModifiedSinceCheck(
             scmRepositoryEntity.nativeId, Instant.EPOCH
         )) {
-            is ReadmeFetchResult.Content -> readmeContentBuilder.buildFromMarkdown(
+            is ScmReadmeFetchResult.Content -> readmeContentBuilder.buildFromMarkdown(
                 readmeMd = result.markdown,
                 nativeId = scmRepositoryEntity.nativeId,
                 ownerLogin = scmRepositoryEntity.ownerLogin,
                 repoName = scmRepositoryEntity.name,
                 defaultBranch = scmRepositoryEntity.defaultBranch,
+                provider = scmRepositoryEntity.provider,
             )
 
-            is ReadmeFetchResult.NotModified, is ReadmeFetchResult.Error, is ReadmeFetchResult.NotFound -> null
+            is ScmReadmeFetchResult.NotModified, is ScmReadmeFetchResult.Error, is ScmReadmeFetchResult.NotFound -> null
         }
     }
 

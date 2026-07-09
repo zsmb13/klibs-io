@@ -1,5 +1,6 @@
 package io.klibs.core.readme.impl
 
+import io.klibs.core.owner.ScmProvider
 import io.klibs.core.readme.service.GithubLfsDetector
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
@@ -73,8 +74,28 @@ class LinksMarkdownReadmeProcessorTest {
             url == "https://raw.githubusercontent.com/Kotlin/kotlindl/master/artwork/readme/lfs.png"
         }
 
-        val processedMarkdownReadme = processor.process(readmeContent, "Kotlin", "kotlindl", "master")
+        val processedMarkdownReadme = processor.process(readmeContent, "Kotlin", "kotlindl", "master", ScmProvider.GITHUB)
 
         Assertions.assertEquals(expectedReadmeContent, processedMarkdownReadme)
+    }
+
+    @Test
+    fun `gitlab relative links use gitlab blob and raw paths without lfs rewrite`() {
+        val readmeContent = """
+            [doc link](docs/guide.md)
+            ![image](artwork/logo.png)
+            """.trimIndent()
+
+        val expectedReadmeContent = """
+            [doc link](https://gitlab.com/group/project/-/blob/main/docs/guide.md)
+            ![image](https://gitlab.com/group/project/-/raw/main/artwork/logo.png)
+            """.trimIndent()
+
+        // Even if the detector reports LFS, GitLab serves it from the raw URL directly.
+        whenever(lfsDetector.isLfsFile(any())).thenReturn(true)
+
+        val processed = processor.process(readmeContent, "group", "project", "main", ScmProvider.GITLAB)
+
+        Assertions.assertEquals(expectedReadmeContent, processed)
     }
 }

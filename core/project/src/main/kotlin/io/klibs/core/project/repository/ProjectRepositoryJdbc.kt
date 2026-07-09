@@ -1,5 +1,6 @@
 package io.klibs.core.project.repository
 
+import io.klibs.core.owner.ScmProvider
 import io.klibs.core.pckg.model.PackagePlatform
 import io.klibs.core.project.ProjectEntity
 import org.hibernate.type.SqlTypes
@@ -264,6 +265,33 @@ class ProjectRepositoryJdbc(
         return jdbcClient.sql(sql)
             .param("name", name)
             .param("ownerLogin", ownerLogin)
+            .query(PROJECT_ENTITY_ROW_MAPPER)
+            .optional()
+            .getOrNull()
+    }
+
+    override fun findByNameAndOwnerLogin(provider: ScmProvider, name: String, ownerLogin: String): ProjectEntity? {
+        val sql = """
+            SELECT project.id,
+                   project.scm_repo_id,
+                   project.owner_id,
+                   project.name,
+                   project.description,
+                   project.minimized_readme,
+                   project.latest_version,
+                   project.latest_version_ts,
+                   project.dependent_count
+            FROM project
+            JOIN scm_owner ON project.owner_id = scm_owner.id
+            WHERE project.name = :name
+              AND scm_owner.login = :ownerLogin
+              AND scm_owner.provider = :provider
+        """.trimIndent()
+
+        return jdbcClient.sql(sql)
+            .param("name", name)
+            .param("ownerLogin", ownerLogin)
+            .param("provider", provider.serializableName)
             .query(PROJECT_ENTITY_ROW_MAPPER)
             .optional()
             .getOrNull()

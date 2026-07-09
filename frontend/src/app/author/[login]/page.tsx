@@ -1,13 +1,19 @@
 import AuthorPageContent from './author-page-content'
 import {getOwnerDetails, searchProjects} from "@/app/api";
-import {OwnerAuthor} from "@/app/types";
+import {OwnerAuthor, ScmProvider} from "@/app/types";
 
 type MetadataParamsProps = {
     login: string;
 };
 
-export async function generateMetadata({params}: { params: MetadataParamsProps }) {
-    const author = await getOwnerDetails<OwnerAuthor>(params.login);
+type SearchParamsProps = {
+    provider?: ScmProvider;
+};
+
+export async function generateMetadata(
+    {params, searchParams}: { params: MetadataParamsProps, searchParams: SearchParamsProps }
+) {
+    const author = await getOwnerDetails<OwnerAuthor>(params.login, searchParams.provider);
 
     const title = author?.name || params.login;
     const description = author?.description || '';
@@ -26,9 +32,11 @@ export async function generateMetadata({params}: { params: MetadataParamsProps }
     };
 }
 
-export default async function Page({params}: { params: MetadataParamsProps }) {
+export default async function Page(
+    {params, searchParams}: { params: MetadataParamsProps, searchParams: SearchParamsProps }
+) {
     const [author, projects] = await Promise.all([
-        getOwnerDetails<OwnerAuthor>(params.login),
+        getOwnerDetails<OwnerAuthor>(params.login, searchParams.provider),
         searchProjects({owner: params.login, page: 1}),
     ]);
 

@@ -30,6 +30,8 @@ dependencies {
     implementation(projects.integrations.ai)
     implementation(projects.integrations.maven)
     implementation(projects.integrations.github)
+    implementation(projects.integrations.gitlab)
+    implementation(projects.integrations.scm)
     implementation(projects.integrations.mcp)
 
     testImplementation(libs.okhttp)
