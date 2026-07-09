@@ -1,4 +1,4 @@
-import {getOwnerLink, hasAnyLink, isFeaturedProject, isGrantWinner, ProjectDetails, sortedPlatforms} from "@/app/types";
+import {getOwnerLink, hasAnyLink, isFeaturedProject, isGrantWinner, ProjectDetails, ScmProvider, sortedPlatforms} from "@/app/types";
 import PlatformBadge from "@/app/ui/platform-badge";
 import Link from "next/link";
 import TimeAgo from "@/app/ui/time-ago";
@@ -11,6 +11,11 @@ import {InfoOutlineIcon} from "@rescui/icons";
 
 const DEPENDENTS_HINT = "The number of other libraries in the klibs.io catalog that depend on this project.";
 const OSS_HEALTH_HINT = "A 0–100 score of how actively the project is maintained on GitHub.";
+
+const providerNames: Record<ScmProvider, string> = {
+    github: 'GitHub',
+    gitlab: 'GitLab',
+};
 
 function MetricLabel(
     {label, hint, learnMoreHref, placement = "top"}:
@@ -34,6 +39,8 @@ function MetricLabel(
 }
 
 export function ProjectInfo({projectOverview}: {projectOverview: ProjectDetails}) {
+    const providerName = projectOverview ? providerNames[projectOverview.provider] : 'GitHub';
+
     // Owner link for metadata while it is not in a separate component
     const ownerLink = getOwnerLink(projectOverview);
     const showGrantWinner = isGrantWinner(projectOverview);
@@ -127,8 +134,8 @@ export function ProjectInfo({projectOverview}: {projectOverview: ProjectDetails}
                 {projectOverview && hasAnyLink(projectOverview) &&
                     <>
                       {projectOverview.linkHomepage && <Link href={projectOverview.linkHomepage} target="_blank" onClick={() => {trackEvent(GAEvent.PROJECT_INFO_LINK_CLICK, {eventCategory: projectOverview.name, eventLabel: 'Homepage'})}}>Homepage</Link>}
-                      {projectOverview.linkScm && <Link href={projectOverview.linkScm} target="_blank" onClick={() => {trackEvent(GAEvent.PROJECT_INFO_LINK_CLICK, {eventCategory: projectOverview.name, eventLabel: 'Github repository'})}}>GitHub repository</Link>}
-                      {projectOverview.linkGitHubPages && <Link href={projectOverview.linkGitHubPages} target="_blank" onClick={() => {trackEvent(GAEvent.PROJECT_INFO_LINK_CLICK, {eventCategory: projectOverview.name, eventLabel: 'Github pages'})}}>GitHub pages</Link>}
+                      {projectOverview.linkScm && <Link href={projectOverview.linkScm} target="_blank" onClick={() => {trackEvent(GAEvent.PROJECT_INFO_LINK_CLICK, {eventCategory: projectOverview.name, eventLabel: `${providerName} repository`})}}>{providerName} repository</Link>}
+                      {projectOverview.linkGitHubPages && <Link href={projectOverview.linkGitHubPages} target="_blank" onClick={() => {trackEvent(GAEvent.PROJECT_INFO_LINK_CLICK, {eventCategory: projectOverview.name, eventLabel: 'GitHub pages'})}}>GitHub pages</Link>}
                       {projectOverview.linkWiki && <Link href={projectOverview.linkWiki} target="_blank" onClick={() => {trackEvent(GAEvent.PROJECT_INFO_LINK_CLICK, {eventCategory: projectOverview.name, eventLabel: 'Wiki Page'})}}>Wiki page</Link>}
                     </>
                 }
